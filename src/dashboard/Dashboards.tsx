@@ -1,10 +1,11 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type Reise } from '../ruter';
 import { DetailScreen } from '../screens/DetailScreen';
 import { PassengerDashboard } from './PassengerDashboard';
 import { CrewDashboard, NIGHT_VARS, type NightMode } from './CrewDashboard';
 import { useConditions, isDark } from './conditions';
 import { font } from './parts';
-import type { StopId, Trip, Weather } from '../types';
+import type { StopId, Weather } from '../types';
 
 // Store skjermer (iPad og PC): to dashbord ved siden av hverandre, og man sveiper mellom dem.
 // Side 0 er for passasjerer, side 1 er fergedisplayet for mannskapet.
@@ -31,7 +32,7 @@ export function Dashboards({ from, to, weather, animate, texture, onChooseStop, 
   pageRef.current = page;
   const [mode, setMode] = useState<NightMode>(() => read(NIGHT_KEY, 'auto') as NightMode);
   const [dark, setDark] = useState(() => isDark());
-  const [trip, setTrip] = useState<Trip | null>(null);
+  const [trip, setTrip] = useState<Reise | null>(null);
 
   useEffect(() => {
     const id = setInterval(() => setDark(isDark()), 60_000);

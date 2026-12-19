@@ -3,7 +3,9 @@ import { Label, NumTime } from '../components/Atoms';
 import { Icon, weatherProps } from '../components/Icons';
 import { MapSvg, TimeCells, VesselToggle, useVessels, vesselsInView } from '../components/MapView';
 import { useFerryPosition, ferryStatus, ageLabel } from '../components/FerryLive';
-import { getOsloDate, ymd, isMaintenancePeriod } from '../ferryData';
+import { getOsloDate, ymd } from '../ferryData';
+import { sesong } from '../ruter';
+import { rutedata } from '../ruter/kilde';
 import { useLiveTrack } from '../liveDelay';
 import { mapTimes } from '../mapTimes';
 import { usePunctuality, overallPunctuality } from '../punctuality';
@@ -68,7 +70,7 @@ export function dateLine(d: Date): string {
 export function MapCard({ vesselsKey, vesselsDefault = false, showTimes = true, follow = false, style }: { vesselsKey: string; vesselsDefault?: boolean; showTimes?: boolean; follow?: boolean; style?: React.CSSProperties }) {
   const pos = useFerryPosition();
   const now = getOsloDate();
-  const humla = isMaintenancePeriod(now);
+  const humla = sesong(rutedata(), ymd(now)).humla;
   const stops: StopId[] = humla ? ['tenvik', 'tangen', 'engo'] : ['tenvik', 'vestgarden', 'tangen', 'engo'];
   const status = pos ? ferryStatus(pos, stops, humla) : null;
   const track = useLiveTrack(true);

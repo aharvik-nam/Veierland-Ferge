@@ -28,7 +28,10 @@ Andreas (aharvik@gmail.com) eier appen, skriver norsk og er ikke utvikler.
 | Hva | Hvor |
 |---|---|
 | Alle rutetider (ordinær, sommer, Humla) | `src/data.ts` |
-| Sesongdatoer (`SUMMER`, `MAINTENANCE` = Humla) og reiselogikk (`findTripsForDay`, bestillingsregler) | `src/ferryData.ts` |
+| Sesongdatoer (`SUMMER`, `MAINTENANCE` = Humla, `ENGO_SEASON`) | `src/data.ts` |
+| Rutetabell-modulen: sesong, rundturer, reiser, neste/forrige avgang, Frist (rene funksjoner, tester i `ruter.test.ts`) | `src/ruter/` (`index.ts` er interfacet, `kilde.ts` gir rutedata og «nå» fra appen) |
+| Begreper (Rundtur, Anløp, Reise, Frist …) og arkitekturbeslutninger | `GLOSSARY.md`, `docs/adr/` |
+| Kaier, koordinater, reisetid med bil/til fots, klokke (`getOsloDate`) | `src/ferryData.ts` |
 | Rutetider fra serveren til appen | `src/timetableJson.ts` (lager `/timetable.json` ved bygg), `src/remoteTimetable.ts` (henter og lagrer) |
 | Admin-panel for meldinger (Firebase-innlogging), Firestore-regler | `public/admin.html`, `firestore.rules`, `src/firestoreData.ts` |
 | Klassisk rutetabell (leser `/timetable.json`) | `public/rutetabell.html` |
@@ -81,7 +84,7 @@ Les `references/rutetider.md` først. Der står hva hvert felt betyr, hvordan en
 
 ## Oppgave: endre sesong eller Humla-perioden
 
-Humla-perioden står med dato i to filer: `MAINTENANCE` i `src/ferryData.ts` og `HUMLA_FROM`/`HUMLA_TO` i `api/ferry.ts`. `public/rutetabell.html` leser den fra `/timetable.json`. Teksten med datoene står for hånd på fire steder til: `seasonLabel` i `src/ferryData.ts`, `src/components/HumlaNotice.tsx`, `src/screens/ResultsScreen.tsx` og `rules` i `src/data.ts`. Kontrollskriptet sjekker at de to datoene er like, og skriver ut tekstene så du kan se over dem.
+Humla-perioden står med dato i to filer: `MAINTENANCE` i `src/data.ts` og `HUMLA_FROM`/`HUMLA_TO` i `api/ferry.ts`. `public/rutetabell.html` og sesongnavnet i appen leser den fra rutedataene. Teksten med datoene står for hånd på to steder til: `src/components/HumlaNotice.tsx` og `src/screens/ResultsScreen.tsx`. Kontrollskriptet sjekker at de to datoene er like, og skriver ut tekstene så du kan se over dem.
 
 Når Humla-perioden er slutt, går appen og den klassiske rutetabellen automatisk tilbake til ordinære ruter og sommerruter, og AIS-funksjonen viser M/F Jutøya igjen.
 

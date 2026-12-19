@@ -1,7 +1,9 @@
 import React from 'react';
 import { Icon, weatherProps, FerryGlyph, WaveField, ChartTexture } from './Icons';
-import { stopsMap, stopShort, stopKind, stopTravel, fmtCountdown, bookingStatus, isMaintenancePeriod, getOsloDate } from '../ferryData';
-import type { StopId, Weather, Trip } from '../types';
+import { stopsMap, stopShort, stopKind, stopTravel, fmtCountdown, getOsloDate, ymd } from '../ferryData';
+import { fristTekst, fristStatus, sesong, type Reise } from '../ruter';
+import { rutedata, naa } from '../ruter/kilde';
+import type { StopId, Weather, } from '../types';
 
 // ── Label ────────────────────────────────────────────────────
 export function Label({ children, color = 'var(--onDeepDim)', style = {} }: { children: React.ReactNode; color?: string; style?: React.CSSProperties }) {
@@ -158,7 +160,7 @@ export function StopPicker({ open, title, selected, exclude, which, onPick, onCl
   // Only show the relevant bus stop based on direction
   const stops = allStops.filter(s => {
     // Vestgården anløpes ikke mens M/F Humla seiler
-    if (s === 'vestgarden' && isMaintenancePeriod(getOsloDate())) return false;
+    if (s === 'vestgarden' && sesong(rutedata(), ymd(getOsloDate())).humla) return false;
     if (which === 'from' && s === 'buss_tenv') return false;
     if (which === 'to' && s === 'buss_tbg') return false;
     return true;
@@ -224,44 +226,44 @@ export function RouteCard({ from, to, onEditFrom, onEditTo, onSwap }: { from: St
 }
 
 // ── TripCard ─────────────────────────────────────────────────
-export function viaLabel(trip: Trip): string {
-  const via = trip.subpath.slice(1, -1);
+export function viaLabel(trip: Reise): string {
+  const via = trip.anlop.slice(1, -1);
   if (via.length === 0) return 'Direkte';
-  if (via.length === 1) return `via ${stopShort[via[0].stopId]}`;
+  if (via.length === 1) return `via ${stopShort[via[0].kai]}`;
   return `${via.length} stopp underveis`;
 }
 
-export function TripCard({ trip, isNext, countdown, onClick }: { trip: Trip; isNext: boolean; countdown: number | null; onClick: () => void }) {
-  const bs = bookingStatus(trip);
-  const engo = trip.warnings.find(w => w.type === 'engo');
+export function TripCard({ trip, isNext, countdown, onClick }: { trip: Reise; isNext: boolean; countdown: number | null; onClick: () => void }) {
+  const bs = fristStatus(trip, naa());
+  const engo = trip.varsler.find(w => w.type === 'engo');
   return (
-    <button onClick={onClick} style={{ width: '100%', textAlign: 'left', cursor: 'pointer', borderRadius: 'var(--rad)', overflow: 'hidden', border: bs.required ? '1.5px solid color-mix(in srgb, var(--bad) 45%, transparent)' : isNext ? '1.5px solid var(--accent)' : '1px solid var(--line)', background: 'var(--surface)', padding: 0, boxShadow: isNext ? '0 10px 30px -12px color-mix(in srgb, var(--accent) 50%, transparent)' : '0 1px 2px rgba(0,0,0,0.03)' }}>
-      {isNext && !bs.required && (
+    <button onClick={onClick} style={{ width: '100%', textAlign: 'left', cursor: 'pointer', borderRadius: 'var(--rad)', overflow: 'hidden', border: bs.pakrevd ? '1.5px solid color-mix(in srgb, var(--bad) 45%, transparent)' : isNext ? '1.5px solid var(--accent)' : '1px solid var(--line)', background: 'var(--surface)', padding: 0, boxShadow: isNext ? '0 10px 30px -12px color-mix(in srgb, var(--accent) 50%, transparent)' : '0 1px 2px rgba(0,0,0,0.03)' }}>
+      {isNext && !bs.pakrevd && (
         <div style={{ background: 'var(--accent)', padding: '7px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
           <Label color="var(--accentInk)" style={{ fontSize: 10, whiteSpace: 'nowrap' }}>Neste avgang</Label>
           {countdown != null && <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 12, color: 'var(--accentInk)', whiteSpace: 'nowrap' }}>om {fmtCountdown(countdown)}</span>}
         </div>
       )}
-      {bs.required && (
-        <div style={{ background: bs.passed ? 'color-mix(in srgb, var(--bad) 18%, var(--surface))' : 'color-mix(in srgb, var(--bad) 12%, var(--surface))', padding: '9px 16px', borderBottom: '1px solid color-mix(in srgb, var(--bad) 25%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+      {bs.pakrevd && (
+        <div style={{ background: bs.passert ? 'color-mix(in srgb, var(--bad) 18%, var(--surface))' : 'color-mix(in srgb, var(--bad) 12%, var(--surface))', padding: '9px 16px', borderBottom: '1px solid color-mix(in srgb, var(--bad) 25%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
             <Icon name="alert" size={14} color="var(--bad)" stroke={2.2} style={{ flexShrink: 0 }} />
             <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 11.5, color: 'var(--bad)', lineHeight: 1.3 }}>
-              {bs.passed ? 'Bestillingsfrist passert' : 'Forhåndsbestilling kreves'}
+              {bs.passert ? 'Bestillingsfrist passert' : 'Forhåndsbestilling kreves'}
             </span>
           </div>
-          {!bs.passed && (
-            <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 11, color: 'var(--bad)', textAlign: 'right', lineHeight: 1.3, opacity: 0.85, flexShrink: 1 }}>{bs.label.match(/\(.+\)/)?.[0]?.replace(/[()]/g, '') ?? ''}</span>
+          {!bs.passert && (
+            <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 11, color: 'var(--bad)', textAlign: 'right', lineHeight: 1.3, opacity: 0.85, flexShrink: 1 }}>{fristTekst(bs).match(/\(.+\)/)?.[0]?.replace(/[()]/g, '') ?? ''}</span>
           )}
         </div>
       )}
       <div style={{ padding: '15px 16px', display: 'flex', alignItems: 'center', gap: 12 }}>
         <div style={{ textAlign: 'center' }}>
-          <NumTime size={34}>{trip.startTime}</NumTime>
-          <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 10.5, color: 'var(--inkDim)', marginTop: 3 }}>{stopShort[trip.startStop]}</div>
+          <NumTime size={34}>{trip.avgang}</NumTime>
+          <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 10.5, color: 'var(--inkDim)', marginTop: 3 }}>{stopShort[trip.fra]}</div>
         </div>
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-          <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--inkDim)' }}>{trip.duration} min</span>
+          <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--inkDim)' }}>{trip.minutter} min</span>
           <div style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 4 }}>
             <div style={{ width: 6, height: 6, borderRadius: 99, background: 'var(--accent2)' }} />
             <div style={{ flex: 1, height: 1.5, background: 'var(--line)' }} />
@@ -270,18 +272,18 @@ export function TripCard({ trip, isNext, countdown, onClick }: { trip: Trip; isN
           <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 9.5, letterSpacing: '0.06em', color: 'var(--inkDim)', opacity: 0.7 }}>{viaLabel(trip)}</span>
         </div>
         <div style={{ textAlign: 'center' }}>
-          <NumTime size={30} color="var(--inkDim)">{trip.endTime}</NumTime>
-          <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 10.5, color: 'var(--inkDim)', marginTop: 3 }}>{stopShort[trip.subpath[trip.subpath.length - 1].stopId]}</div>
+          <NumTime size={30} color="var(--inkDim)">{trip.ankomst}</NumTime>
+          <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 10.5, color: 'var(--inkDim)', marginTop: 3 }}>{stopShort[trip.anlop[trip.anlop.length - 1].kai]}</div>
         </div>
         <Icon name="chevronRight" size={18} color="var(--inkDim)" stroke={2} style={{ opacity: 0.5 }} />
       </div>
-      {bs.required && !bs.passed && (
+      {bs.pakrevd && !bs.passert && (
         <a href="tel:91888219" onClick={e => e.stopPropagation()} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '10px 16px', background: 'var(--bad)', textDecoration: 'none', borderTop: '1px solid color-mix(in srgb, var(--bad) 40%, transparent)' }}>
           <Icon name="phone" size={15} color="var(--onStatus)" stroke={2} />
           <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 13, color: 'var(--onStatus)' }}>Ring fergen · 918 88 219</span>
         </a>
       )}
-      {engo && !bs.required && (
+      {engo && !bs.pakrevd && (
         <div style={{ padding: '8px 16px', background: 'color-mix(in srgb, var(--bad) 8%, var(--surface))', borderTop: '1px solid color-mix(in srgb, var(--bad) 20%, transparent)', display: 'flex', alignItems: 'center', gap: 8 }}>
           <Icon name="phone" size={14} color="var(--bad)" stroke={2} />
           <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 11.5, color: 'var(--bad)' }}>Engø-anløp må forhåndsbestilles – ring fergen</span>

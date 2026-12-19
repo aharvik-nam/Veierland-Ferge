@@ -2,7 +2,9 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { App as CapApp } from '@capacitor/app';
 import { isNative, API_BASE } from './platform';
 import { THEMES, STYLES, themeVars } from './theme';
-import { ymd, getOsloDate, isMaintenancePeriod } from './ferryData';
+import { ymd, getOsloDate } from './ferryData';
+import { sesong, type Reise } from './ruter';
+import { rutedata } from './ruter/kilde';
 import { HomeScreen } from './screens/HomeScreen';
 import { ResultsScreen } from './screens/ResultsScreen';
 import { DetailScreen } from './screens/DetailScreen';
@@ -14,7 +16,7 @@ import { Tour } from './components/Tour';
 import { WeatherSheet } from './components/WeatherSheet';
 import { Dashboards, useWideScreen } from './dashboard/Dashboards';
 import { yrSymbolToCode } from './dashboard/conditions';
-import type { StopId, ThemeKey, StyleKey, Weather, Trip, Screen } from './types';
+import type { StopId, ThemeKey, StyleKey, Weather, Screen } from './types';
 
 // Byggnummeret fra TestFlight/App Store (finnes bare i den installerte appen)
 function useBuildNumber(): string | null {
@@ -111,7 +113,7 @@ function savedStop(key: string, fallback: StopId): StopId {
   let v: string | null = null;
   try { v = localStorage.getItem(key); } catch { /* privat modus */ }
   if (!v || !STOP_IDS.includes(v as StopId)) return fallback;
-  if (v === 'vestgarden' && isMaintenancePeriod(getOsloDate())) return 'tangen';
+  if (v === 'vestgarden' && sesong(rutedata(), ymd(getOsloDate())).humla) return 'tangen';
   return v as StopId;
 }
 
@@ -159,7 +161,7 @@ export default function App() {
     try { localStorage.setItem('routeFrom', from); localStorage.setItem('routeTo', to); } catch { /* privat modus */ }
   }, [from, to]);
   const [selectedDate, setSelectedDate] = useState(ymd(getOsloDate()));
-  const [trip, setTrip] = useState<Trip | null>(null);
+  const [trip, setTrip] = useState<Reise | null>(null);
   const [picker, setPicker] = useState<{ open: boolean; which: 'from' | 'to' | null }>({ open: false, which: null });
   const [weather, setWeather] = useState<Weather | null>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -261,7 +263,7 @@ export default function App() {
     });
   }, [chooseStop]);
 
-  const openTrip = (t: Trip) => { setTrip(t); setPrevScreen(screen); setScreen('detail'); };
+  const openTrip = (t: Reise) => { setTrip(t); setPrevScreen(screen); setScreen('detail'); };
 
   // Arkene for valg av kai, vær og innstillinger brukes både på telefon og på store skjermer
   const sheets = (

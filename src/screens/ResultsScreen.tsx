@@ -1,9 +1,11 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { Icon } from '../components/Icons';
 import { DeepBand, StopDot, Label, TripCard } from '../components/Atoms';
-import { findTripsForDay, dayTypeOf, parseYmd, parseTime, minsUntil, ymd, getOsloDate, stopShort, isSummerSeason, isMaintenancePeriod, NO_DAYS_EXPORT as NO_DAYS, NO_MONTHS_EXPORT } from '../ferryData';
+import { parseYmd, minsUntil, ymd, getOsloDate, stopShort, NO_DAYS_EXPORT as NO_DAYS, NO_MONTHS_EXPORT } from '../ferryData';
+import { reiser, tidTilMin, sesong, type Reise } from '../ruter';
+import { rutedata } from '../ruter/kilde';
 import { HumlaNotice } from '../components/HumlaNotice';
-import type { StopId, Trip } from '../types';
+import type { StopId, } from '../types';
 
 function cap(s: string): string { return s.charAt(0).toUpperCase() + s.slice(1); }
 
@@ -146,7 +148,7 @@ interface ResultsScreenProps {
   onSwap: () => void;
   onEditFrom: () => void;
   onEditTo: () => void;
-  onOpenTrip: (trip: Trip) => void;
+  onOpenTrip: (trip: Reise) => void;
   tick: number;
   onOpenSettings: () => void;
 }
@@ -155,9 +157,9 @@ export function ResultsScreen({ from, to, selectedDate, onSelectDate, animate, t
   const todayStr = ymd(getOsloDate());
   const isToday = selectedDate === todayStr;
   const selDate = parseYmd(selectedDate);
-  const trips = findTripsForDay(dayTypeOf(selDate), selDate, from, to);
+  const trips = reiser(rutedata(), selectedDate, from, to);
   const nowMins = getOsloDate().getHours() * 60 + getOsloDate().getMinutes();
-  const firstUpcomingIndex = isToday ? trips.findIndex(t => parseTime(t.startTime) >= nowMins) : 0;
+  const firstUpcomingIndex = isToday ? trips.findIndex(t => tidTilMin(t.avgang) >= nowMins) : 0;
   const firstUpcomingRef = useRef<HTMLDivElement>(null);
 
   const listRef = useRef<HTMLDivElement>(null);
@@ -199,7 +201,7 @@ export function ResultsScreen({ from, to, selectedDate, onSelectDate, animate, t
         <div data-tour="day-chips" style={{ paddingTop: 14, paddingBottom: 2 }}>
           <DayChips selected={selectedDate} onSelect={onSelectDate} />
         </div>
-        {isSummerSeason(selDate) && (
+        {sesong(rutedata(), ymd(selDate)).sommer && (
           <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 8 }}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 12px', borderRadius: 99, background: 'color-mix(in srgb, var(--accentOnDeep) 16%, transparent)', border: '1px solid color-mix(in srgb, var(--accentOnDeep) 35%, transparent)', fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 11, color: 'var(--accentOnDeep)' }}>
               ☀️ Sommerruter · 22. juni–16. aug
@@ -212,7 +214,7 @@ export function ResultsScreen({ from, to, selectedDate, onSelectDate, animate, t
       {/* scrollable trip list */}
       <div data-tour="trip-list" ref={listRef} style={{ flex: 1, overflowY: 'auto', padding: '12px 18px calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 96px)', display: 'flex', flexDirection: 'column', gap: 12 }}>
 
-        {isMaintenancePeriod(selDate) && (from === 'vestgarden' || to === 'vestgarden') ? (
+        {sesong(rutedata(), ymd(selDate)).humla && (from === 'vestgarden' || to === 'vestgarden') ? (
           <div style={{ marginTop: 30, padding: 36, borderRadius: 'var(--rad)', background: 'var(--surface)', border: '1px dashed color-mix(in srgb, var(--bad) 40%, transparent)', textAlign: 'center' }}>
             <Icon name="alert" size={32} color="var(--bad)" />
             <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 14, color: 'var(--bad)', marginTop: 12 }}>Midlertidig stengt</div>
@@ -227,11 +229,11 @@ export function ResultsScreen({ from, to, selectedDate, onSelectDate, animate, t
             <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 500, fontSize: 12, color: 'var(--inkDim)', marginTop: 4, opacity: 0.8 }}>Prøv en annen dag eller rute.</div>
           </div>
         ) : trips.map((trip, i) => {
-          const isPast = isToday && parseTime(trip.startTime) < nowMins;
+          const isPast = isToday && tidTilMin(trip.avgang) < nowMins;
           const isNext = isToday && i === firstUpcomingIndex;
-          const cd = isNext ? minsUntil(trip.dateStr, trip.startTime) : null;
+          const cd = isNext ? minsUntil(trip.dato, trip.avgang) : null;
           return (
-            <div key={trip.id + i} ref={isNext ? firstUpcomingRef : undefined} style={{ opacity: isPast ? 0.5 : 1, transition: 'opacity 0.2s' }}>
+            <div key={trip.rundturId + i} ref={isNext ? firstUpcomingRef : undefined} style={{ opacity: isPast ? 0.5 : 1, transition: 'opacity 0.2s' }}>
               <TripCard trip={trip} isNext={isNext} countdown={cd} onClick={() => onOpenTrip(trip)} />
             </div>
           );

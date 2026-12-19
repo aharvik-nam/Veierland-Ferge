@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { API_BASE } from './platform';
-import { haversineKm, stopCoords, stopsMap, parseTime } from './ferryData';
+import { haversineKm, stopCoords, stopsMap } from './ferryData';
+import { tidTilMin, type Reise } from './ruter';
 import { boardingStop } from './punctuality';
-import type { StopId, Trip } from './types';
+import type { StopId, } from './types';
 
 // «Forsinket nå»: dagens anløp fra AIS (/api/ferry-history?live=1) sier om ferga har gått fra kaia ennå.
 
@@ -56,11 +57,11 @@ function bearingDeg(lat1: number, lng1: number, lat2: number, lng2: number): num
 }
 
 // Er avgangen forsinket akkurat nå? nowMin = minutter etter midnatt (norsk tid).
-export function liveDelay(track: LiveTrack | null, trip: Trip | null, nowMin: number): LiveDelay | null {
+export function liveDelay(track: LiveTrack | null, trip: Reise | null, nowMin: number): LiveDelay | null {
   const board = trip && boardingStop(trip);
-  if (!track?.latest || !trip || !board || trip.dateStr !== track.day) return null;
+  if (!track?.latest || !trip || !board || trip.dato !== track.day) return null;
   if (nowMin - track.latest.min > 4) return null; // for gammel posisjon til å si noe sikkert
-  const p = parseTime(board.time);
+  const p = tidTilMin(board.time);
   if (nowMin < p - 20 || nowMin > p + 15) return null;
 
   const stop = board.stop, name = stopsMap[stop];
@@ -90,9 +91,9 @@ export function liveDelay(track: LiveTrack | null, trip: Trip | null, nowMin: nu
 }
 
 // Live-sporet trengs bare fra 20 min før til 15 min etter avgangen (i dag)
-export function needsLive(trip: Trip | null, todayStr: string, nowMin: number): boolean {
+export function needsLive(trip: Reise | null, todayStr: string, nowMin: number): boolean {
   const board = trip && boardingStop(trip);
-  if (!trip || !board || trip.dateStr !== todayStr) return false;
-  const p = parseTime(board.time);
+  if (!trip || !board || trip.dato !== todayStr) return false;
+  const p = tidTilMin(board.time);
   return nowMin >= p - 20 && nowMin <= p + 15;
 }

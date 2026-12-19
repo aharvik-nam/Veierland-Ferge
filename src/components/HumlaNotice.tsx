@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Icon } from './Icons';
-import { isMaintenancePeriod } from '../ferryData';
+import { ymd } from '../ferryData';
+import { sesong } from '../ruter';
+import { rutedata } from '../ruter/kilde';
 
 const KEY = 'humlaNoticeDismissed';
 
@@ -11,7 +13,7 @@ function isDismissed(): boolean {
 // Varsel om M/F Humla. Kan lukkes, og holder seg lukket på alle skjermer etterpå.
 export function HumlaNotice({ date, variant, style = {} }: { date: Date; variant: 'deep' | 'light'; style?: React.CSSProperties }) {
   const [dismissed, setDismissed] = useState(isDismissed);
-  if (dismissed || !isMaintenancePeriod(date)) return null;
+  if (dismissed || !sesong(rutedata(), ymd(date)).humla) return null;
 
   const deep = variant === 'deep';
   const close = () => {

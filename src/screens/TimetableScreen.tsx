@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { Icon } from '../components/Icons';
 import { DeepBand, Label } from '../components/Atoms';
 import { HumlaNotice } from '../components/HumlaNotice';
-import { seasonLoops, seasonLabel, isMaintenancePeriod, getOsloDate, dayTypeOf, parseTime } from '../ferryData';
-import type { FerryLoop } from '../data';
+import { getOsloDate, ymd } from '../ferryData';
+import { dagtype, rundturer, sesong, tidTilMin, type Dagtype, type Rundtur } from '../ruter';
+import { rutedata } from '../ruter/kilde';
 import { usePunctuality, overallPunctuality } from '../punctuality';
 import type { StopId } from '../types';
 
@@ -12,41 +13,44 @@ type DayKey = 'monFri' | 'sat' | 'sun';
 
 interface Col {
   label: string;
-  get: (l: FerryLoop) => string | null | undefined;
+  get: (r: Rundtur) => string | null;
   bus?: boolean;
   engo?: boolean;
 }
+
+// Første anløp ved kaia i den retningen (Tangen før Engø under Humla, ellers Tangen ute)
+const tid = (kai: StopId, retning: 'ut' | 'inn') => (r: Rundtur) => r.anlop.find(a => a.kai === kai && a.retning === retning)?.tid ?? null;
 
 // Kolonner per retning. Under M/F Humla går ruten Tenvik – Tangen – (Engø), ellers via Vestgården.
 function columnsFor(dir: Dir, humla: boolean): Col[] {
   if (dir === 'til') {
     return humla
       ? [
-          { label: 'Buss Tbg.', get: l => l.bussTbg, bus: true },
-          { label: 'Tenvik', get: l => l.tenvikUt },
-          { label: 'Tangen', get: l => l.tangenVia ?? l.tangenUt },
-          { label: 'Engø', get: l => l.engoUt, engo: true },
+          { label: 'Buss Tbg.', get: tid('buss_tbg', 'ut'), bus: true },
+          { label: 'Tenvik', get: tid('tenvik', 'ut') },
+          { label: 'Tangen', get: tid('tangen', 'ut') },
+          { label: 'Engø', get: tid('engo', 'ut'), engo: true },
         ]
       : [
-          { label: 'Buss Tbg.', get: l => l.bussTbg, bus: true },
-          { label: 'Tenvik', get: l => l.tenvikUt },
-          { label: 'Vestg.', get: l => l.vestgardenUt },
-          { label: 'Engø', get: l => l.engoUt, engo: true },
-          { label: 'Tangen', get: l => l.tangenUt },
+          { label: 'Buss Tbg.', get: tid('buss_tbg', 'ut'), bus: true },
+          { label: 'Tenvik', get: tid('tenvik', 'ut') },
+          { label: 'Vestg.', get: tid('vestgarden', 'ut') },
+          { label: 'Engø', get: tid('engo', 'ut'), engo: true },
+          { label: 'Tangen', get: tid('tangen', 'ut') },
         ];
   }
   return humla
     ? [
-        { label: 'Tangen', get: l => l.tangenInn },
-        { label: 'Tenvik', get: l => l.tenvikInn },
-        { label: 'Buss Tenv.', get: l => l.bussTenvik, bus: true },
+        { label: 'Tangen', get: tid('tangen', 'inn') },
+        { label: 'Tenvik', get: tid('tenvik', 'inn') },
+        { label: 'Buss Tenv.', get: tid('buss_tenv', 'inn'), bus: true },
       ]
     : [
-        { label: 'Tangen', get: l => l.tangenInn },
-        { label: 'Engø', get: l => l.engoInn, engo: true },
-        { label: 'Vestg.', get: l => l.vestgardenInn },
-        { label: 'Tenvik', get: l => l.tenvikInn },
-        { label: 'Buss Tenv.', get: l => l.bussTenvik, bus: true },
+        { label: 'Tangen', get: tid('tangen', 'inn') },
+        { label: 'Engø', get: tid('engo', 'inn'), engo: true },
+        { label: 'Vestg.', get: tid('vestgarden', 'inn') },
+        { label: 'Tenvik', get: tid('tenvik', 'inn') },
+        { label: 'Buss Tenv.', get: tid('buss_tenv', 'inn'), bus: true },
       ];
 }
 
@@ -80,32 +84,34 @@ interface TimetableScreenProps {
 
 export function TimetableScreen({ from, animate, texture, onOpenSettings }: TimetableScreenProps) {
   const now = getOsloDate();
-  const humla = isMaintenancePeriod(now);
-  const todayKey: DayKey = ({ monfri: 'monFri', sat: 'sat', sun: 'sun' } as const)[dayTypeOf(now)];
+  const data = rutedata(), dato = ymd(now), ses = sesong(data, dato);
+  const humla = ses.humla;
+  const todayKey: DayKey = ({ monfri: 'monFri', sat: 'sat', sun: 'sun' } as const)[dagtype(dato)];
   const [dir, setDir] = useState<Dir>(from === 'tangen' || from === 'vestgarden' ? 'fra' : 'til');
   const [day, setDay] = useState<DayKey>(todayKey);
 
   const overall = overallPunctuality(usePunctuality());
   const allCols = columnsFor(dir, humla);
-  const loops = seasonLoops(now)[day];
+  const loops = rundturer(data, dato, ({ monFri: 'monfri', sat: 'sat', sun: 'sun' } as const satisfies Record<DayKey, Dagtype>)[day]);
   // Bare turer som faktisk går i valgt retning, og bare kolonner som har tider
   const rows = loops
     .filter(l => allCols.some(c => !c.bus && c.get(l)))
     .map(l => {
       const first = allCols.find(c => !c.bus && c.get(l));
-      return { loop: l, start: first ? first.get(l)! : '' };
+      return { tur: l, start: first ? first.get(l)! : '' };
     })
-    .sort((a, b) => parseTime(a.start) - parseTime(b.start));
-  const cols = allCols.filter(c => rows.some(r => c.get(r.loop)));
+    .sort((a, b) => tidTilMin(a.start) - tidTilMin(b.start));
+  const cols = allCols.filter(c => rows.some(r => c.get(r.tur)));
 
   const isToday = day === todayKey;
   const nowMins = now.getHours() * 60 + now.getMinutes();
-  const nextIndex = isToday ? rows.findIndex(r => parseTime(r.start) >= nowMins) : -1;
-  const hasRedEngo = rows.some(r => r.loop.rowType === 'engo');
-  const bookings = rows.filter(r => r.loop.rowType === 'booking');
-  const bookingText = !bookings.length ? null
-    : bookings.some(r => r.loop.deadline === 'kvelden før, 20:00') ? 'Røde avganger må bestilles kvelden før, innen kl. 20:00.'
-    : 'Røde avganger må bestilles innen kl. 18:00 samme dag.';
+  const nextIndex = isToday ? rows.findIndex(r => tidTilMin(r.start) >= nowMins) : -1;
+  const hasRedEngo = rows.some(r => r.tur.rodEngo);
+  const frister = rows.flatMap(r => r.tur.bestilling ? [r.tur.bestilling] : []);
+  const kveldenFor = frister.find(f => f.dag === 'kvelden-for');
+  const bookingText = !frister.length ? null
+    : kveldenFor ? `Røde avganger må bestilles kvelden før, innen kl. ${kveldenFor.kl}.`
+    : `Røde avganger må bestilles innen kl. ${frister[0].kl} samme dag.`;
 
   return (
     <div style={{ minHeight: '100dvh', background: 'linear-gradient(180deg, var(--deep) 0%, var(--deep2) 55%, var(--deep) 100%)' }}>
@@ -113,7 +119,7 @@ export function TimetableScreen({ from, animate, texture, onOpenSettings }: Time
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, position: 'relative', zIndex: 2 }}>
           <div style={{ flex: 1 }}>
             <div style={{ fontFamily: 'var(--num)', fontSize: 28, color: 'var(--onDeep)', lineHeight: 1 }}>Rutetabell</div>
-            <Label color="var(--onDeepDim)" style={{ fontSize: 9.5, display: 'block', marginTop: 6 }}>{seasonLabel(now)}</Label>
+            <Label color="var(--onDeepDim)" style={{ fontSize: 9.5, display: 'block', marginTop: 6 }}>{ses.etikett}</Label>
           </div>
           <button onClick={onOpenSettings} aria-label="Innstillinger" style={{ width: 40, height: 40, borderRadius: 99, background: 'rgba(255,255,255,0.10)', border: '1px solid rgba(255,255,255,0.14)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
             <Icon name="settings" size={18} color="var(--onDeep)" stroke={1.9} />
@@ -139,12 +145,12 @@ export function TimetableScreen({ from, animate, texture, onOpenSettings }: Time
           ) : rows.map((r, i) => {
             const past = isToday && i < (nextIndex < 0 ? rows.length : nextIndex);
             const isNext = i === nextIndex;
-            const booking = r.loop.rowType === 'booking';
+            const booking = r.tur.bestilling != null;
             return (
-              <div key={r.loop.id} style={{ display: 'grid', gridTemplateColumns: `repeat(${cols.length}, 1fr)`, alignItems: 'center', padding: '9px 14px', borderTop: i === 0 ? 'none' : '1px solid var(--line)', background: isNext ? 'color-mix(in srgb, var(--accent) 14%, var(--surface))' : 'transparent', boxShadow: isNext ? 'inset 3px 0 0 var(--accent)' : 'none', opacity: past ? 0.45 : 1 }}>
+              <div key={r.tur.id} style={{ display: 'grid', gridTemplateColumns: `repeat(${cols.length}, 1fr)`, alignItems: 'center', padding: '9px 14px', borderTop: i === 0 ? 'none' : '1px solid var(--line)', background: isNext ? 'color-mix(in srgb, var(--accent) 14%, var(--surface))' : 'transparent', boxShadow: isNext ? 'inset 3px 0 0 var(--accent)' : 'none', opacity: past ? 0.45 : 1 }}>
                 {cols.map((c, ci) => {
-                  const t = c.get(r.loop);
-                  const red = !!t && (booking || (c.engo && r.loop.rowType === 'engo'));
+                  const t = c.get(r.tur);
+                  const red = !!t && (booking || (c.engo && r.tur.rodEngo));
                   const firstFerry = ci === cols.findIndex(x => !x.bus);
                   return (
                     <div key={c.label} style={{ textAlign: 'center', fontFamily: "'Space Grotesk', sans-serif", fontVariantNumeric: 'tabular-nums', fontSize: c.bus ? 13.5 : 15.5, fontWeight: firstFerry || red ? 700 : 500, color: !t ? 'var(--inkDim)' : red ? 'var(--bad)' : c.bus ? 'var(--inkDim)' : 'var(--ink)', opacity: t ? 1 : 0.35 }}>

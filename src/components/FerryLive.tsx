@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Label } from './Atoms';
 import { Icon } from './Icons';
-import { stopCoords, stopsMap, stopKind, haversineKm, isMaintenancePeriod, getOsloDate, ferryName, minsUntil, fmtCountdown, AT_QUAY_KM } from '../ferryData';
-import type { StopId, Trip } from '../types';
+import { stopCoords, stopsMap, stopKind, haversineKm, getOsloDate, minsUntil, fmtCountdown, AT_QUAY_KM, ymd } from '../ferryData';
+import { sesong, type Reise } from '../ruter';
+import { rutedata } from '../ruter/kilde';
+import type { StopId, } from '../types';
 import { API_BASE } from '../platform';
 import { FerryMap } from './FerryMap';
 
@@ -81,24 +83,24 @@ export function ageLabel(time: string | null): { short: string; stale: boolean }
 }
 
 // Hva ferga betyr for avgangen brukeren ser på: er den på vei til kaia, og rekker den det?
-function departureNote(pos: FerryPos, dep: Trip | null | undefined, target: StopId | null, line: StopId[]): { stop: StopId; text: string; late: boolean } | null {
+function departureNote(pos: FerryPos, dep: Reise | null | undefined, target: StopId | null, line: StopId[]): { stop: StopId; text: string; late: boolean } | null {
   if (!dep) return null;
-  const board = dep.subpath.find(e => stopKind[e.stopId] !== 'buss');
-  if (!board || !line.includes(board.stopId)) return null;
-  const minsToDep = minsUntil(dep.dateStr, board.time);
+  const board = dep.anlop.find(e => stopKind[e.kai] !== 'buss');
+  if (!board || !line.includes(board.kai)) return null;
+  const minsToDep = minsUntil(dep.dato, board.tid);
   if (minsToDep < -2 || minsToDep > 120) return null; // bare relevant når avgangen er nær
 
-  const stop = board.stopId;
+  const stop = board.kai;
   const name = stopsMap[stop];
   const km = haversineKm(pos.lat, pos.lng, stopCoords[stop].lat, stopCoords[stop].lng);
   const moving = pos.sog != null && pos.sog >= 1.5;
-  if (km <= (AT_QUAY_KM[stop] ?? 0.03) && !moving) return { stop, text: `Ligger klar ved ${name} til avgangen ${board.time}`, late: false };
+  if (km <= (AT_QUAY_KM[stop] ?? 0.03) && !moving) return { stop, text: `Ligger klar ved ${name} til avgangen ${board.tid}`, late: false };
   if (moving && target === stop) {
     const eta = Math.max(1, Math.round(km / (pos.sog! * 1.852) * 60));
     const late = eta > minsToDep + 3;
-    return { stop, text: `Er ved ${name} om ca. ${fmtCountdown(eta)}${late ? ' – avgangen kan bli litt forsinket' : ` · din avgang ${board.time}`}`, late };
+    return { stop, text: `Er ved ${name} om ca. ${fmtCountdown(eta)}${late ? ' – avgangen kan bli litt forsinket' : ` · din avgang ${board.tid}`}`, late };
   }
-  return { stop, text: `Din avgang fra ${name} kl. ${board.time}`, late: false };
+  return { stop, text: `Din avgang fra ${name} kl. ${board.tid}`, late: false };
 }
 
 // Hvor langt langs ruten ferga er (0 = første kai, 1 = siste), ut fra nærmeste strekning
@@ -152,12 +154,12 @@ function RouteLine({ pos, line, target, showFerry, highlight }: { pos: FerryPos;
 }
 
 // showNote=false når kortet for neste avgang allerede viser at ferga er forsinket
-export function FerryLive({ dep, showNote = true }: { dep?: Trip | null; showNote?: boolean }) {
+export function FerryLive({ dep, showNote = true }: { dep?: Reise | null; showNote?: boolean }) {
   const pos = useFerryPosition();
   const [mapOpen, setMapOpen] = useState(false);
   if (!pos) return null;
 
-  const humla = isMaintenancePeriod(getOsloDate());
+  const humla = sesong(rutedata(), ymd(getOsloDate())).humla;
   const stops: StopId[] = humla ? ['tenvik', 'tangen', 'engo'] : ['tenvik', 'vestgarden', 'tangen', 'engo'];
   const line: StopId[] = humla ? ['tenvik', 'tangen', 'engo'] : ['tenvik', 'vestgarden', 'tangen', 'engo'];
   const status = ferryStatus(pos, stops, humla);
@@ -175,7 +177,7 @@ export function FerryLive({ dep, showNote = true }: { dep?: Trip | null; showNot
     >
       <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10, padding: '2px 2px 12px' }}>
         <div style={{ minWidth: 0 }}>
-          <Label color="var(--onDeepDim)" style={{ fontSize: 9 }}>Ferga nå · {ferryName(getOsloDate())}</Label>
+          <Label color="var(--onDeepDim)" style={{ fontSize: 9 }}>Ferga nå · {sesong(rutedata(), ymd(getOsloDate())).ferge}</Label>
           <div style={{ marginTop: 5, fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 17, color: 'var(--onDeep)', lineHeight: 1.2 }}>
             {status.text}
             {moving && !status.far && <span style={{ fontWeight: 600, fontSize: 13, color: 'var(--onDeepDim)' }}> · {pos.sog!.toFixed(0)} knop</span>}

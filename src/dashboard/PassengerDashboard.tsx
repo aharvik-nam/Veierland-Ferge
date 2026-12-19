@@ -3,14 +3,13 @@ import { CompassMark, Icon } from '../components/Icons';
 import { NumTime, WeatherChip, Label, viaLabel } from '../components/Atoms';
 import { HumlaNotice } from '../components/HumlaNotice';
 import { CalendarSheet } from '../screens/ResultsScreen';
-import {
-  stopsMap, ferryName, findTripsForDay, dayTypeOf, parseYmd, ymd, getOsloDate, minsUntil, fmtCountdown,
-  bookingStatus, isMaintenancePeriod, dayLabelFor,
-} from '../ferryData';
+import { stopsMap, ymd, getOsloDate, minsUntil, fmtCountdown } from '../ferryData';
+import { dagEtikett, fristStatus, reiser, sesong, type Reise } from '../ruter';
+import { rutedata, naa } from '../ruter/kilde';
 import { useLiveTrack, liveDelay } from '../liveDelay';
 import { Card, MapCard, WeatherHours, PunctualityLine, AlertPill, Notice, activeAlerts, useAdminNotices, useNow, useWindowSize, dateLine, font } from './parts';
 import type { Conditions } from './conditions';
-import type { StopId, Trip, Weather } from '../types';
+import type { StopId, Weather } from '../types';
 
 // Dashbord for passasjerer. Det viktigste er å finne avganger: velg fra, til og dag øverst, avgangene rett under.
 // Kartet, været og varslene står til siden.
@@ -50,21 +49,20 @@ function Badge({ children, tone }: { children: React.ReactNode; tone: 'accent' |
 
 // Søket: fra, til og dag, og avgangene den dagen
 function SearchCard({ from, to, onChooseStop, onSwap, onOpenTrip, style }: {
-  from: StopId; to: StopId; onChooseStop: (which: 'from' | 'to', s: StopId) => void; onSwap: () => void; onOpenTrip: (t: Trip) => void; style?: React.CSSProperties;
+  from: StopId; to: StopId; onChooseStop: (which: 'from' | 'to', s: StopId) => void; onSwap: () => void; onOpenTrip: (t: Reise) => void; style?: React.CSSProperties;
 }) {
   const now = getOsloDate();
   const todayStr = ymd(now);
   const [date, setDate] = useState(todayStr);
   const [calOpen, setCalOpen] = useState(false);
   const day = date < todayStr ? todayStr : date; // etter midnatt hopper søket til den nye dagen
-  const dayDate = parseYmd(day);
-  const humla = isMaintenancePeriod(now);
+  const humla = sesong(rutedata(), ymd(now)).humla;
   const track = useLiveTrack(day === todayStr);
   const nowMin = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
 
-  const trips = findTripsForDay(dayTypeOf(dayDate), dayDate, from, to);
+  const trips = reiser(rutedata(), day, from, to);
   const isToday = day === todayStr;
-  const next = isToday ? trips.find(t => minsUntil(t.dateStr, t.startTime) >= 0) ?? null : null;
+  const next = isToday ? trips.find(t => minsUntil(t.dato, t.avgang) >= 0) ?? null : null;
   const days = Array.from({ length: 5 }, (_, i) => { const d = new Date(now); d.setDate(now.getDate() + i); return d; });
 
   // Vis neste avgang øverst i lista når dagen eller strekningen endres
@@ -96,34 +94,34 @@ function SearchCard({ from, to, onChooseStop, onSwap, onOpenTrip, style }: {
           return <button key={ds} onClick={() => setDate(ds)} style={dayChip(ds === day)}>{i === 0 ? 'I dag' : i === 1 ? 'I morgen' : `${SHORT_DAYS[d.getDay()]} ${d.getDate()}.${d.getMonth() + 1}`}</button>;
         })}
         <button onClick={() => setCalOpen(true)} aria-label="Velg dato" style={{ ...dayChip(!days.some(d => ymd(d) === day)), display: 'flex', alignItems: 'center', gap: 6 }}>
-          <Icon name="calendar" size={15} color="currentColor" stroke={2} />{days.some(d => ymd(d) === day) ? 'Velg dato' : dayLabelFor(dayDate)}
+          <Icon name="calendar" size={15} color="currentColor" stroke={2} />{days.some(d => ymd(d) === day) ? 'Velg dato' : dagEtikett(day, naa())}
         </button>
       </div>
 
       <div style={{ height: 1, background: 'rgba(255,255,255,0.10)', margin: '14px -18px 0' }} />
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '12px 6px 6px' }}>
-        <Label style={{ fontSize: 10 }}>{stopsMap[from]} → {stopsMap[to]} · {dayLabelFor(dayDate)}</Label>
+        <Label style={{ fontSize: 10 }}>{stopsMap[from]} → {stopsMap[to]} · {dagEtikett(day, naa())}</Label>
         <span style={{ fontFamily: font, fontSize: 12, color: 'var(--onDeepDim)' }}>{trips.length} avganger</span>
       </div>
       <div ref={list} style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
         {trips.map(t => {
-          const mins = minsUntil(t.dateStr, t.startTime);
+          const mins = minsUntil(t.dato, t.avgang);
           const past = isToday && mins < 0;
           const isNext = next === t;
-          const bs = bookingStatus(t);
-          const engo = t.warnings.some(w => w.type === 'engo');
+          const bs = fristStatus(t, naa());
+          const engo = t.varsler.some(w => w.type === 'engo');
           const delay = isToday && (isNext || (past && mins >= -15)) ? liveDelay(track, t, nowMin) : null;
           return (
-            <button key={t.id} ref={isNext ? nextRow : undefined} onClick={() => onOpenTrip(t)} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 14, padding: isNext ? '14px 12px' : '10px 12px', marginBottom: 2, borderRadius: 14, border: 'none', cursor: 'pointer', textAlign: 'left', background: isNext ? 'color-mix(in srgb, var(--accentOnDeep) 15%, transparent)' : 'transparent', opacity: past && !delay ? 0.4 : 1 }}>
-              <NumTime size={isNext ? 40 : 30} color="var(--onDeep)" style={{ width: isNext ? 98 : 74, flexShrink: 0 }}>{t.startTime}</NumTime>
+            <button key={t.rundturId} ref={isNext ? nextRow : undefined} onClick={() => onOpenTrip(t)} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 14, padding: isNext ? '14px 12px' : '10px 12px', marginBottom: 2, borderRadius: 14, border: 'none', cursor: 'pointer', textAlign: 'left', background: isNext ? 'color-mix(in srgb, var(--accentOnDeep) 15%, transparent)' : 'transparent', opacity: past && !delay ? 0.4 : 1 }}>
+              <NumTime size={isNext ? 40 : 30} color="var(--onDeep)" style={{ width: isNext ? 98 : 74, flexShrink: 0 }}>{t.avgang}</NumTime>
               <span style={{ minWidth: 0 }}>
-                <span style={{ display: 'block', fontFamily: font, fontWeight: 700, fontSize: 14.5, color: 'var(--onDeep)', whiteSpace: 'nowrap' }}>fremme {t.endTime}</span>
-                <span style={{ display: 'block', fontFamily: font, fontSize: 12, color: 'var(--onDeepDim)', marginTop: 2, whiteSpace: 'nowrap' }}>{viaLabel(t)} · {t.duration} min</span>
+                <span style={{ display: 'block', fontFamily: font, fontWeight: 700, fontSize: 14.5, color: 'var(--onDeep)', whiteSpace: 'nowrap' }}>fremme {t.ankomst}</span>
+                <span style={{ display: 'block', fontFamily: font, fontSize: 12, color: 'var(--onDeepDim)', marginTop: 2, whiteSpace: 'nowrap' }}>{viaLabel(t)} · {t.minutter} min</span>
               </span>
               <span style={{ flex: 1 }} />
               {delay ? <Badge tone="warn">{delay.short}</Badge> : isNext ? <Badge tone="accent">om {fmtCountdown(mins)}</Badge> : null}
-              {bs.required && <Badge tone={bs.passed ? 'dim' : 'bad'}>{bs.passed ? 'Frist passert' : 'Må bestilles'}</Badge>}
-              {!bs.required && engo && <Badge tone="bad">Engø: bestill</Badge>}
+              {bs.pakrevd && <Badge tone={bs.passert ? 'dim' : 'bad'}>{bs.passert ? 'Frist passert' : 'Må bestilles'}</Badge>}
+              {!bs.pakrevd && engo && <Badge tone="bad">Engø: bestill</Badge>}
               <Icon name="chevronRight" size={16} color="var(--onDeepDim)" />
             </button>
           );
@@ -138,7 +136,7 @@ function SearchCard({ from, to, onChooseStop, onSwap, onOpenTrip, style }: {
 export function PassengerDashboard({ from, to, weather, conditions, onChooseStop, onSwap, onOpenTrip, onOpenWeather, onOpenSettings }: {
   from: StopId; to: StopId; weather: Weather | null; conditions: Conditions | null;
   onChooseStop: (which: 'from' | 'to', s: StopId) => void; onSwap: () => void;
-  onOpenTrip: (t: Trip) => void; onOpenWeather: () => void; onOpenSettings: () => void;
+  onOpenTrip: (t: Reise) => void; onOpenWeather: () => void; onOpenSettings: () => void;
 }) {
   const now = useNow();
   const { w, h } = useWindowSize();
@@ -163,7 +161,7 @@ export function PassengerDashboard({ from, to, weather, conditions, onChooseStop
         <CompassMark size={36} color="var(--onDeep)" />
         <div>
           <div style={{ fontFamily: 'var(--num)', fontSize: 30, lineHeight: 1, color: 'var(--onDeep)' }}>Veierland</div>
-          <Label style={{ fontSize: 9.5 }}>{ferryName(now)} · ferge</Label>
+          <Label style={{ fontSize: 9.5 }}>{sesong(rutedata(), ymd(now)).ferge} · ferge</Label>
         </div>
         <div style={{ flex: 1 }} />
         <div style={{ textAlign: 'right' }}>

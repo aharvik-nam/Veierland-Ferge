@@ -18,7 +18,7 @@ Alle rutetider ligger i `src/data.ts` som lister av `FerryLoop`. Det er én list
 | `summerMonFriLoops`, `summerSatLoops`, `summerSunLoops` | sommerruter (`SUMMER`, hvert år) | `smf-`, `ssa-`, `ssu-` |
 | `humlaMonFriLoops`, `humlaSatLoops`, `humlaSunLoops` | M/F Humla-perioden (`MAINTENANCE`) | `hmf-`, `hsa-`, `hsu-` |
 
-En `FerryLoop` er **én rundtur med båten**: ut fra Tenvik til øya, og tilbake fra Tangen. Feltene står i den rekkefølgen båten kommer til kaiene. Appen leser dem i nettopp denne rekkefølgen (`sequenceKeys` i `src/ferryData.ts`):
+En `FerryLoop` er **én rundtur med båten**: ut fra Tenvik til øya, og tilbake fra Tangen. Feltene står i den rekkefølgen båten kommer til kaiene. Appen leser dem i nettopp denne rekkefølgen (`FELT` i `src/ruter/index.ts`, som gjør hver rad om til en liste med anløp):
 
 | Felt | Betyr |
 |---|---|
@@ -57,7 +57,10 @@ Under Humla utgår Vestgården. Alle `vestgarden*`-felt i `humla*`-listene skal 
 
 - **Røde Engø-tider** (Humla lørdag og søndag): sett `rowType: "engo"` på raden. Da blir Engø-tidene røde, og appen viser knappen for å ringe fergen på 918 88 219.
 - **Bestillingsavganger** (hele avgangen må bestilles): `rowType: "booking"`, `deadline` og en `note` med fristen og telefonnummeret. På veierland.org står de ofte bare som tekst øverst («Avgang 2020 fra Tangen … MÅ bestilles før 1800»), ikke i tabellen. Legg dem i en egen rad, ikke i samme rad som en vanlig tur, fordi `rowType` gjelder hele raden. Ankomsttiden står sjelden. Bruk vanlig overfartstid (Tangen–Tenvik 20 min med Humla), og si fra til brukeren at den er beregnet.
-- **Bestillingsregler på klokkeslett** for ordinære ruter og sommerruter (siste tur om kvelden, tidlig lørdag fra Vestgården) er ikke data. De står som tidsgrenser i `findTripsForDay` i `src/ferryData.ts`. Det gjør også Engø-sesongen (22. mars–27. sept.). Endrer ferjeselskapet reglene, må koden der endres.
+- **Alle bestillingsavganger står i dataene**, også i ordinære ruter og sommerruter (siste tur om kvelden `mf-14`, `mf-15`, `su-10`, `su-11`, `smf-14`, `ssu-9`, og tidlig lørdag fra Vestgården `sa-0`). Det finnes ingen bestillingsregler på klokkeslett i koden lenger. Endrer ferjeselskapet hvilke turer som må bestilles, endres bare `rowType`/`deadline`/`note` i `src/data.ts`.
+- **Engø-sesongen** (`ENGO_SEASON` i `src/data.ts`, 1. april–28. september) sendes med i `/timetable.json`. Utenfor den får Engø-anløp et bestillingsvarsel, unntatt i daterte perioder som Humla, der røde Engø-turer er merket med `rowType: "engo"`.
+- **`deadline` må være en av de tre tekstene** `'18:00'`, `'20:00'` eller `'kvelden før, 20:00'`. Eldre app-versjoner (build 12 og eldre) tolker alt annet som «kvelden før» (se `docs/adr/0001-timetable-json-v1-kompatibilitet.md`).
+- En reise som bare er buss (for eksempel Tenvik → buss til Tønsberg) får aldri bestillingsvarsel. Det er ferga som må bestilles.
 
 ## 4. Hvor rutetidene kommer fra
 
@@ -66,28 +69,29 @@ src/data.ts ──bygg──> /timetable.json ──appen henter ved oppstart og
                                       └──> public/rutetabell.html (den klassiske visningen) henter den samme fila
 ```
 
-For en gitt dato bruker appen (`loopsFor` i `src/ferryData.ts`):
+For en gitt dato bruker appen Rutetabell-modulen (`src/ruter/`). Den får rutedataene inn fra `src/ruter/kilde.ts`:
 
 1. **Serverens `/timetable.json`**: daterte perioder (Humla), deretter sommer, deretter ordinære ruter.
-2. **Rutetidene som er bygget inn i appen**, altså `src/data.ts` slik den var da appen ble bygget, hvis fila ikke kan hentes.
+2. **Rutetidene som er bygget inn i appen**, altså `buildRemoteTimetable()` fra `src/data.ts` slik den var da appen ble bygget, hvis fila ikke kan hentes. Begge går gjennom den samme sesonglogikken.
 
 **Admin-panelet endrer ikke rutetider lenger** (fra 25.10.2026). Før kunne `public/admin.html` lagre rutetider i Firestore `vf/timetable`, og de vant over koden. En gammel kopi i nettleseren ga feil Engø-tider. Nå sletter appen den gamle kopien (`localStorage.vf_timetable`) ved oppstart, og Firestore-reglene stenger `vf/timetable` for skriving. Dokumentet er slettet, men kan fortsatt leses, så eldre app-versjoner ser at det mangler og sletter kopien sin. Rutetider endres bare i `src/data.ts`.
 
 Meldinger fra admin-panelet ligger i Firestore `vf/notices`. De vises på forsiden, på dashbordene og i `rutetabell.html`. Admin-panelet bruker innlogging med Firebase, og bare admin-e-posten i `firestore.rules` kan skrive.
 
-`/timetable.json` lages av Vite-pluginen i `vite.config.ts` fra `src/timetableJson.ts`. Den har CORS og 5 minutters cache på Vercel (`vercel.json`). Legger du til en ny sesong eller et nytt felt, må `src/timetableJson.ts` og typene i `src/remoteTimetable.ts` følge med, og det samme gjelder `loadSeason` i `public/rutetabell.html`. Installerte apper med gammel kode forstår bare formatet de ble bygget med. Endres formatet, trengs det ny app-versjon, og gamle apper må fortsatt tåle den nye fila (`isValid` forkaster ugyldige filer, og da brukes de innebygde tidene).
+`/timetable.json` lages av Vite-pluginen i `vite.config.ts` fra `src/timetableJson.ts`. Den har CORS og 5 minutters cache på Vercel (`vercel.json`). Legger du til en ny sesong eller et nytt felt, må `src/timetableJson.ts` og typen `Rutedata` i `src/ruter/typer.ts` følge med, og det samme gjelder `loadSeason` i `public/rutetabell.html`. Installerte apper med gammel kode forstår bare formatet de ble bygget med. Endres formatet, trengs det ny app-versjon, og gamle apper må fortsatt tåle den nye fila (`isValid` forkaster ugyldige filer, og da brukes de innebygde tidene).
 
 ## 5. Sesonger og Humla-perioden
 
-- `SUMMER = { from: 'mm-dd', to: 'mm-dd' }` i `src/ferryData.ts` gjentas hvert år.
-- `MAINTENANCE = { from: 'yyyy-mm-dd', to: 'yyyy-mm-dd' }` er perioden M/F Jutøya er på verksted og M/F Humla seiler. Den gjelder foran sommer og ordinær.
-- Den samme Humla-perioden står også i `api/ferry.ts` (bytter MMSI). Teksten «17. okt. – ca. 1. mars» står for hånd i `seasonLabel` (`src/ferryData.ts`), `src/components/HumlaNotice.tsx`, `src/screens/ResultsScreen.tsx` og `rules` i `src/data.ts`.
+- `SUMMER = { from: 'mm-dd', to: 'mm-dd' }` i `src/data.ts` gjentas hvert år.
+- `MAINTENANCE = { from: 'yyyy-mm-dd', to: 'yyyy-mm-dd' }` (også i `src/data.ts`) er perioden M/F Jutøya er på verksted og M/F Humla seiler. Den gjelder foran sommer og ordinær.
+- Den samme Humla-perioden står også i `api/ferry.ts` (bytter MMSI). Sesongnavnet øverst i Rutetabell («MF "Humla" · 17. okt. – 28. feb.») lages fra datoene i rutedataene. Teksten «17. okt. – ca. 1. mars» står bare for hånd i `src/components/HumlaNotice.tsx` og `src/screens/ResultsScreen.tsx`.
 - Navnet skrives `MF "Humla"` i appen, fordi det ikke er båtens offisielle navn (AIS-navnet er GO VAKKER RANDI).
 - Varselet om Humla (`HumlaNotice`) kan lukkes. Det huskes i `localStorage` (`humlaNoticeDismissed`).
 
 ## 6. Sjekkliste før push
 
 - [ ] `npx tsx .claude/skills/veierland-ferge/scripts/sjekk-rutetider.ts` gir «✓ Ingen feil», og tekstene den skriver ut stemmer med perioden
+- [ ] `npm test` er grønn (Rutetabell-modulen, med egne små testdata)
 - [ ] `npm run build` går gjennom, og `dist/timetable.json` har de nye tidene
 - [ ] Skjermbilder med `skjermbilder.mjs` på et tidspunkt i perioden ser riktige ut (neste avgang, Avganger og Rutetabell for alle tre dagtyper)
 - [ ] Brukeren har fått beskjed om tider du var usikker på

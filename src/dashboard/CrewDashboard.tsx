@@ -2,7 +2,9 @@ import React from 'react';
 import { Icon, weatherProps, type IconName } from '../components/Icons';
 import { NumTime, Label } from '../components/Atoms';
 import { useFerryPosition, ferryStatus } from '../components/FerryLive';
-import { stopsMap, ferryName, fmtCountdown, isMaintenancePeriod } from '../ferryData';
+import { stopsMap, fmtCountdown, ymd } from '../ferryData';
+import { sesong } from '../ruter';
+import { rutedata } from '../ruter/kilde';
 import { upcomingCalls, hhmm } from '../mapTimes';
 import { compass, osloHm, sunTimes, yrSymbolToCode, type Conditions } from './conditions';
 import { Card, MapCard, AlertPill, activeAlerts, useNow, useWakeLock, useWindowSize, dateLine, font } from './parts';
@@ -47,7 +49,7 @@ function NextCalls({ count, style }: { count: number; style?: React.CSSPropertie
   const pos = useFerryPosition();
   const now = useNow();
   const nowMin = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
-  const humla = isMaintenancePeriod(now);
+  const humla = sesong(rutedata(), ymd(now)).humla;
   const stops: StopId[] = humla ? ['tenvik', 'tangen', 'engo'] : ['tenvik', 'vestgarden', 'tangen', 'engo'];
   const status = pos ? ferryStatus(pos, stops, humla) : null;
   const calls = upcomingCalls(pos, status?.target ?? null, count);
@@ -175,7 +177,7 @@ export function CrewDashboard({ conditions, active, night, mode, onMode }: {
             <NumTime size={portrait ? 60 : 64} color="var(--onDeep)">{now.toTimeString().slice(0, 5)}</NumTime>
             <NumTime size={portrait ? 30 : 32} color="var(--onDeepDim)" style={{ marginLeft: 4 }}>:{now.toTimeString().slice(6, 8)}</NumTime>
           </div>
-          <Label style={{ fontSize: 10, display: 'block', marginTop: 6 }}>{dateLine(now)} · {ferryName(now)}</Label>
+          <Label style={{ fontSize: 10, display: 'block', marginTop: 6 }}>{dateLine(now)} · {sesong(rutedata(), ymd(now)).ferge}</Label>
         </div>
         {/* farevarsler fra MET midt i toppen, så de ikke kan overses */}
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'center' }}>

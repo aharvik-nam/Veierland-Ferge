@@ -1,16 +1,12 @@
-import { AT_QUAY_KM, dayTypeOf, getOsloDate, haversineKm, parseTime, seasonLoops, stopCoords, stopsMap, ymd } from './ferryData';
+import { AT_QUAY_KM, getOsloDate, haversineKm, stopCoords, stopsMap, ymd } from './ferryData';
+import { rundturer, tidTilMin } from './ruter';
+import { rutedata } from './ruter/kilde';
 import type { LiveTrack } from './liveDelay';
-import type { FerryLoop } from './data';
 import type { StopId } from './types';
 
 // Klokkeslett i fergekartet: når ferga gikk og når den er fremme, eller når den kom og når den går igjen.
 // Faktiske tider kommer fra AIS (dagens anløp), rutetidene fra dagens rutetabell.
 
-// Feltene i en rundtur i den rekkefølgen ferga kjører dem
-const KEYS: [keyof FerryLoop, StopId][] = [
-  ['tenvikUt', 'tenvik'], ['vestgardenUt', 'vestgarden'], ['tangenVia', 'tangen'], ['engoUt', 'engo'],
-  ['tangenUt', 'tangen'], ['tangenInn', 'tangen'], ['engoInn', 'engo'], ['vestgardenInn', 'vestgarden'], ['tenvikInn', 'tenvik'],
-];
 const QUAYS: StopId[] = ['tenvik', 'vestgarden', 'tangen', 'engo'];
 
 // Ett anløp i en rundtur. arr og dep er like, unntatt når ferga ligger en stund (f.eks. Tangen inn/ut)
@@ -19,19 +15,17 @@ interface Call { stop: StopId; arr: number; dep: number }
 interface Round { calls: Call[]; optional: (i: number) => boolean; booking: boolean }
 
 function todaysRounds(date: Date): Round[] {
-  const all = seasonLoops(date);
-  const loops = { monfri: all.monFri, sat: all.sat, sun: all.sun }[dayTypeOf(date)];
-  return loops.map(l => {
+  return rundturer(rutedata(), ymd(date)).map(r => {
     const calls: Call[] = [];
-    for (const [key, stop] of KEYS) {
-      const t = l[key];
-      if (typeof t !== 'string') continue;
-      const m = parseTime(t);
+    for (const a of r.anlop) {
+      if (a.kai === 'buss_tbg' || a.kai === 'buss_tenv') continue;
+      const m = tidTilMin(a.tid);
       const last = calls[calls.length - 1];
-      if (last?.stop === stop) last.dep = m; else calls.push({ stop, arr: m, dep: m });
+      if (last?.stop === a.kai) last.dep = m; else calls.push({ stop: a.kai, arr: m, dep: m });
     }
-    const optional = (i: number) => l.rowType === 'booking' || (l.rowType === 'engo' && (calls[i].stop === 'engo' || calls[i + 1]?.stop === 'engo'));
-    return { calls, optional, booking: l.rowType === 'booking' };
+    const booking = r.bestilling != null;
+    const optional = (i: number) => booking || (r.rodEngo && (calls[i].stop === 'engo' || calls[i + 1]?.stop === 'engo'));
+    return { calls, optional, booking };
   });
 }
 

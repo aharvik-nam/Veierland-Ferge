@@ -1,23 +1,3 @@
-export type StopId = 'buss_tbg' | 'tenvik' | 'vestgarden' | 'engo' | 'tangen' | 'buss_tenv';
-
-export const stopsMap: Record<StopId, string> = {
-  buss_tbg: "Buss fra Tønsberg",
-  tenvik: "Tenvik",
-  vestgarden: "Vestgården",
-  engo: "Engø",
-  tangen: "Tangen",
-  buss_tenv: "Buss til Tønsberg"
-};
-
-export const stopCoords: Record<StopId, {lat: number, lng: number} | null> = {
-  buss_tbg: { lat: 59.2675, lng: 10.4076 },
-  tenvik: { lat: 59.1744256064253, lng: 10.364987204418728 },
-  vestgarden: { lat: 59.16496191981857, lng: 10.343429236051696 },
-  engo: { lat: 59.147476312611, lng: 10.31832985729631 },
-  tangen: { lat: 59.15344925258157, lng: 10.33775055215706 },
-  buss_tenv: { lat: 59.2675, lng: 10.4076 }
-};
-
 export interface FerryLoop {
    id: string;
    bussTbg: string | null;
@@ -51,12 +31,12 @@ export const monFriLoops: FerryLoop[] = [
   { id: "mf-11", bussTbg: "16:45", tenvikUt: "17:10", vestgardenUt: "17:20", engoUt: null, tangenUt: "17:30", tangenInn: "17:30", engoInn: null, vestgardenInn: "17:40", tenvikInn: "17:50", bussTenvik: "17:58" },
   { id: "mf-12", bussTbg: "18:30", tenvikUt: "19:00", vestgardenUt: "19:10", engoUt: "19:20", tangenUt: "19:30", tangenInn: "19:30", engoInn: null, vestgardenInn: "19:40", tenvikInn: "19:50", bussTenvik: "19:58" },
   { id: "mf-13", bussTbg: "19:30", tenvikUt: "20:00", vestgardenUt: "20:10", engoUt: null, tangenUt: null, tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: null, bussTenvik: null },
-  { id: "mf-14", bussTbg: null, tenvikUt: null, vestgardenUt: null, engoUt: null, tangenUt: null, tangenInn: "20:30", engoInn: null, vestgardenInn: "20:40", tenvikInn: "20:50", bussTenvik: "20:58" },
-  { id: "mf-15", bussTbg: null, tenvikUt: "21:45", vestgardenUt: "21:55", engoUt: null, tangenUt: null, tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: null, bussTenvik: null }
+  { id: "mf-14", bussTbg: null, tenvikUt: null, vestgardenUt: null, engoUt: null, tangenUt: null, tangenInn: "20:30", engoInn: null, vestgardenInn: "20:40", tenvikInn: "20:50", bussTenvik: "20:58", rowType: "booking", deadline: "18:00", note: "Må forhåndsbestilles senest kl. 18:00 på avreisedagen." },
+  { id: "mf-15", bussTbg: null, tenvikUt: "21:45", vestgardenUt: "21:55", engoUt: null, tangenUt: null, tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: null, bussTenvik: null, rowType: "booking", deadline: "18:00", note: "Må forhåndsbestilles senest kl. 18:00 på avreisedagen." }
 ];
 
 export const satLoops: FerryLoop[] = [
-  { id: "sa-0", bussTbg: null, tenvikUt: null, vestgardenUt: null, engoUt: null, tangenUt: null, tangenInn: null, engoInn: null, vestgardenInn: "07:50", tenvikInn: "08:00", bussTenvik: null },
+  { id: "sa-0", bussTbg: null, tenvikUt: null, vestgardenUt: null, engoUt: null, tangenUt: null, tangenInn: null, engoInn: null, vestgardenInn: "07:50", tenvikInn: "08:00", bussTenvik: null, rowType: "booking", deadline: "kvelden før, 20:00", note: "Må forhåndsbestilles kvelden før, innen kl. 20:00." },
   { id: "sa-1", bussTbg: null, tenvikUt: "08:10", vestgardenUt: "08:20", engoUt: null, tangenUt: "08:30", tangenInn: "08:30", engoInn: null, vestgardenInn: "08:40", tenvikInn: "08:50", bussTenvik: "08:58" },
   { id: "sa-2", bussTbg: "08:30", tenvikUt: "09:00", vestgardenUt: "09:10", engoUt: "09:20", tangenUt: "09:30", tangenInn: "09:30", engoInn: null, vestgardenInn: "09:40", tenvikInn: "09:50", bussTenvik: "09:58" },
   { id: "sa-3", bussTbg: "09:30", tenvikUt: "10:30", vestgardenUt: "10:40", engoUt: null, tangenUt: null, tangenInn: null, engoInn: null, vestgardenInn: "10:40", tenvikInn: "10:50", bussTenvik: "10:58" },
@@ -78,8 +58,8 @@ export const sunLoops: FerryLoop[] = [
   { id: "su-7", bussTbg: null, tenvikUt: "17:00", vestgardenUt: "17:10", engoUt: null, tangenUt: "17:20", tangenInn: "17:30", engoInn: null, vestgardenInn: "17:40", tenvikInn: "17:50", bussTenvik: null },
   { id: "su-8", bussTbg: null, tenvikUt: "19:00", vestgardenUt: "19:10", engoUt: "19:20", tangenUt: "19:30", tangenInn: "19:30", engoInn: null, vestgardenInn: "19:40", tenvikInn: "19:50", bussTenvik: null },
   { id: "su-9", bussTbg: null, tenvikUt: "20:00", vestgardenUt: "20:10", engoUt: null, tangenUt: null, tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: null, bussTenvik: null },
-  { id: "su-10", bussTbg: null, tenvikUt: null, vestgardenUt: null, engoUt: null, tangenUt: null, tangenInn: "20:30", engoInn: null, vestgardenInn: "20:40", tenvikInn: "20:50", bussTenvik: null },
-  { id: "su-11", bussTbg: null, tenvikUt: "21:30", vestgardenUt: "21:40", engoUt: null, tangenUt: null, tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: null, bussTenvik: null }
+  { id: "su-10", bussTbg: null, tenvikUt: null, vestgardenUt: null, engoUt: null, tangenUt: null, tangenInn: "20:30", engoInn: null, vestgardenInn: "20:40", tenvikInn: "20:50", bussTenvik: null, rowType: "booking", deadline: "18:00", note: "Må forhåndsbestilles senest kl. 18:00 på avreisedagen." },
+  { id: "su-11", bussTbg: null, tenvikUt: "21:30", vestgardenUt: "21:40", engoUt: null, tangenUt: null, tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: null, bussTenvik: null, rowType: "booking", deadline: "18:00", note: "Må forhåndsbestilles senest kl. 18:00 på avreisedagen." }
 ];
 
 // ── SOMMERRUTER: gjelder fom. 22. juni tom. 16. august ──────────────
@@ -99,7 +79,7 @@ export const summerMonFriLoops: FerryLoop[] = [
   { id: "smf-11", bussTbg: "16:15", tenvikUt: "17:00", vestgardenUt: "17:10", engoUt: "17:20", tangenUt: "17:30", tangenInn: "17:30", engoInn: null, vestgardenInn: "17:40", tenvikInn: "17:50", bussTenvik: "17:58" },
   { id: "smf-12", bussTbg: "18:30", tenvikUt: "19:00", vestgardenUt: "19:10", engoUt: "19:20", tangenUt: "19:30", tangenInn: "19:30", engoInn: null, vestgardenInn: "19:40", tenvikInn: "19:50", bussTenvik: "19:58" },
   { id: "smf-13", bussTbg: "19:30", tenvikUt: "20:00", vestgardenUt: "20:10", engoUt: null, tangenUt: "20:20", tangenInn: "20:30", engoInn: null, vestgardenInn: "20:40", tenvikInn: "20:50", bussTenvik: "20:58" },
-  { id: "smf-14", bussTbg: "20:30", tenvikUt: "21:45", vestgardenUt: "21:55", engoUt: null, tangenUt: null, tangenInn: null, engoInn: null, vestgardenInn: "21:55", tenvikInn: "22:05", bussTenvik: null }
+  { id: "smf-14", bussTbg: "20:30", tenvikUt: "21:45", vestgardenUt: "21:55", engoUt: null, tangenUt: null, tangenInn: null, engoInn: null, vestgardenInn: "21:55", tenvikInn: "22:05", bussTenvik: null, rowType: "booking", deadline: "20:00", note: "Siste tur — må bestilles innen kl. 20:00 på avreisedagen." }
 ];
 
 export const summerSatLoops: FerryLoop[] = [
@@ -125,7 +105,7 @@ export const summerSunLoops: FerryLoop[] = [
   { id: "ssu-6", bussTbg: "16:30", tenvikUt: "17:00", vestgardenUt: "17:10", engoUt: "17:20", tangenUt: "17:30", tangenInn: "17:30", engoInn: null, vestgardenInn: "17:40", tenvikInn: "17:50", bussTenvik: null },
   { id: "ssu-7", bussTbg: "18:30", tenvikUt: "19:00", vestgardenUt: "19:10", engoUt: "19:20", tangenUt: "19:30", tangenInn: "19:30", engoInn: null, vestgardenInn: "19:40", tenvikInn: "19:50", bussTenvik: null },
   { id: "ssu-8", bussTbg: null, tenvikUt: "20:00", vestgardenUt: "20:10", engoUt: "20:20", tangenUt: "20:30", tangenInn: "20:30", engoInn: null, vestgardenInn: "20:40", tenvikInn: "20:50", bussTenvik: "20:58" },
-  { id: "ssu-9", bussTbg: "20:30", tenvikUt: "21:30", vestgardenUt: "21:40", engoUt: null, tangenUt: null, tangenInn: null, engoInn: null, vestgardenInn: "21:40", tenvikInn: "21:50", bussTenvik: null }
+  { id: "ssu-9", bussTbg: "20:30", tenvikUt: "21:30", vestgardenUt: "21:40", engoUt: null, tangenUt: null, tangenInn: null, engoInn: null, vestgardenInn: "21:40", tenvikInn: "21:50", bussTenvik: null, rowType: "booking", deadline: "20:00", note: "Siste tur — må bestilles innen kl. 20:00 på avreisedagen." }
 ];
 
 // ── M/F HUMLA: erstatningsferge fom. 17. okt. 2026 til ca. 1. mars 2027 ──
@@ -181,11 +161,13 @@ export const humlaSunLoops: FerryLoop[] = [
 
 // Datoen gjeldende rutetider trådte i kraft. Punktligheten i appen regnes bare fra denne datoen,
 // så oppdater den hver gang tidene i tabellene over endres.
+// Sommerruter gjelder fom. 22. juni tom. 16. august (mm-dd, hvert år).
+export const SUMMER = { from: '06-22', to: '08-16' };
+// M/F Jutøya på verksted: M/F Humla seiler fom. 17. okt. 2026 til ca. 1. mars 2027.
+// Kun Tenvik–Tangen–(Engø)–Tangen, Vestgården utgår.
+export const MAINTENANCE = { from: '2026-10-17', to: '2027-02-28' };
+// Engø anløpes fast 1. april–28. september; ellers må Engø-anløp bestilles.
+export const ENGO_SEASON = { from: '04-01', to: '09-28' };
+
 export const TIMES_FROM = '2026-10-24';
 
-export const rules = [
-  { text: "OBS: M/F Jutøya er på verksted. M/F HUMLA seiler fom. 17. oktober 2026 til ca. 1. mars 2027 — kun Tenvik–Tangen–Tenvik (Engø). VESTGÅRDEN UTGÅR i hele perioden. Kun passasjerer og håndbagasje — ikke varer og last.", alert: true },
-  { text: "ALL RETUR TIL ENGØ GÅR FRA TANGEN!", alert: true },
-  { text: "Røde enkeltavganger til/fra Engø (lørdag og søndag) kan forhåndsbestilles ved å ringe fergen." },
-  { text: "Telefon Fergen: 91888219" }
-];

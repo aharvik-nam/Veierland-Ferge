@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import * as data from '../../../../src/data';
 import type { FerryLoop } from '../../../../src/data';
 
-// Samme rekkefølge som ferryData.ts leser tidene i (én rundtur: ut fra Tenvik, inn igjen)
+// Samme rekkefølge som Rutetabell-modulen (src/ruter) leser tidene i (én rundtur: ut fra Tenvik, inn igjen)
 const KEYS = ['bussTbg', 'tenvikUt', 'vestgardenUt', 'tangenVia', 'engoUt', 'tangenUt',
   'tangenInn', 'engoInn', 'vestgardenInn', 'tenvikInn', 'bussTenvik'] as const;
 
@@ -47,12 +47,11 @@ for (const [name, loops] of Object.entries(SETS)) {
 // 2. Humla-perioden må være lik i appen og AIS-funksjonen.
 //    (Den klassiske rutetabellen leser /timetable.json og har ingen egen kopi lenger.)
 const read = (p: string) => readFileSync(p, 'utf8');
-const ferryData = read('src/ferryData.ts');
 const api = read('api/ferry.ts');
 
-const m = ferryData.match(/MAINTENANCE = \{ from: '([\d-]+)', to: '([\d-]+)' \}/);
+const m = [null, data.MAINTENANCE.from, data.MAINTENANCE.to] as const;
 const a = api.match(/HUMLA_FROM = '([\d-]+)', HUMLA_TO = '([\d-]+)'/);
-const periods = { 'src/ferryData.ts (MAINTENANCE)': m, 'api/ferry.ts (HUMLA_FROM/TO)': a };
+const periods = { 'src/data.ts (MAINTENANCE)': m, 'api/ferry.ts (HUMLA_FROM/TO)': a };
 for (const [file, hit] of Object.entries(periods)) if (!hit) errors.push(`Fant ikke Humla-perioden i ${file}`);
 const shown = Object.entries(periods).filter(([, h]) => h).map(([f, h]) => `${h![1]} – ${h![2]}  ${f}`);
 if (new Set(shown.map(s => s.split('  ')[0])).size > 1) errors.push(`Humla-perioden er ikke lik overalt:\n    ${shown.join('\n    ')}`);
@@ -61,11 +60,10 @@ if (new Set(shown.map(s => s.split('  ')[0])).size > 1) errors.push(`Humla-perio
 if (/HUMLA_SEASON\s*=/.test(read('public/rutetabell.html'))) errors.push('public/rutetabell.html har fått en egen kopi av rutetidene (HUMLA_SEASON). Den skal lese /timetable.json.');
 
 // 4. Tekster med datoene står for hånd – vis dem så de kan sjekkes mot perioden
+//    (sesongnavnet i appen lages fra datoene i rutedataene)
 const labels = [
-  ['src/ferryData.ts', /seasonLabel[\s\S]*?return '(MF[^']*)'/],
   ['src/components/HumlaNotice.tsx', />(MF "Humla" seiler[^<]*)</],
   ['src/screens/ResultsScreen.tsx', /(Vestgården utgår mens[^<\n]*)/],
-  ['src/data.ts', /text: "(OBS:[^"]*)"/],
 ] as const;
 
 const count = Object.values(SETS).reduce((n, l) => n + l.length, 0);

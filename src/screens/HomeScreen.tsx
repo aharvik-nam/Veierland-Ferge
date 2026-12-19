@@ -2,12 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { CompassMark } from '../components/Icons';
 import { Icon } from '../components/Icons';
 import { DeepBand, WeatherChip, RouteCard, NumTime, Label } from '../components/Atoms';
-import { nextDepartures, prevDeparture, minsUntil, fmtCountdown, ymd, getOsloDate, parseYmd, stopsMap, stopShort, stopKind, bookingStatus, isSummerSeason, isMaintenancePeriod, ferryName } from '../ferryData';
+import { minsUntil, fmtCountdown, ymd, getOsloDate, parseYmd, stopsMap, stopShort, stopKind } from '../ferryData';
+import { dagEtikett, forrigeAvgang, fristTekst, fristStatus, nesteAvganger, sesong, type Reise } from '../ruter';
+import { rutedata, naa } from '../ruter/kilde';
 import { usePunctuality, tripPunctuality, delayText } from '../punctuality';
 import { useLiveTrack, liveDelay } from '../liveDelay';
 import { FerryLive } from '../components/FerryLive';
 import { HumlaNotice } from '../components/HumlaNotice';
-import type { StopId, Weather, Trip } from '../types';
+import type { StopId, Weather, } from '../types';
 
 const PLAN_MONTHS = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const PLAN_DAYS_SHORT = ['søn','man','tir','ons','tor','fre','lør'];
@@ -78,7 +80,7 @@ interface HomeScreenProps {
   onEditTo: () => void;
   onSwap: () => void;
   onSeeAll: (date: string) => void;
-  onOpenTrip: (trip: Trip) => void;
+  onOpenTrip: (trip: Reise) => void;
   tick: number;
   onOpenWeather: () => void;
   onboarded: boolean;
@@ -102,19 +104,20 @@ export function HomeScreen({ from, to, weather, animate, texture, onEditFrom, on
     } catch {}
   }, []);
 
-  const deps = nextDepartures(from, to, 4);
+  const ruter = rutedata(), nu = naa();
+  const deps = nesteAvganger(ruter, nu, from, to, 4);
   const now = getOsloDate();
   const nowMin = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
   // En avgang som skulle ha gått for under et kvarter siden, men ikke har gått ennå, vises fortsatt øverst
-  const prev = prevDeparture(from, to);
-  const prevRecent = prev && stopKind[prev.startStop] !== 'buss' && minsUntil(prev.dateStr, prev.startTime) >= -15 ? prev : null;
-  const nextSoon = deps[0] && deps[0].dateStr === ymd(now) && minsUntil(deps[0].dateStr, deps[0].startTime) <= 20;
+  const prev = forrigeAvgang(ruter, nu, from, to);
+  const prevRecent = prev && stopKind[prev.fra] !== 'buss' && minsUntil(prev.dato, prev.avgang) >= -15 ? prev : null;
+  const nextSoon = deps[0] && deps[0].dato === ymd(now) && minsUntil(deps[0].dato, deps[0].avgang) <= 20;
   const track = useLiveTrack(!!(prevRecent || nextSoon));
   const prevDelay = liveDelay(track, prevRecent, nowMin);
   const dep = prevDelay ? prevRecent : deps[0] ?? null;
   const delay = prevDelay ?? liveDelay(track, dep, nowMin);
   const later = prevDelay ? deps.slice(0, 3) : deps.slice(1);
-  const countdown = dep && dep.dateStr === ymd(now) ? minsUntil(dep.dateStr, dep.startTime) : null;
+  const countdown = dep && dep.dato === ymd(now) ? minsUntil(dep.dato, dep.avgang) : null;
   const punctData = usePunctuality();
   const punct = dep ? tripPunctuality(punctData, dep) : null;
 
@@ -128,7 +131,7 @@ export function HomeScreen({ from, to, weather, animate, texture, onEditFrom, on
             <CompassMark size={34} color="var(--onDeep)" opacity={0.85} />
             <div>
               <div style={{ fontFamily: 'var(--num)', fontSize: 25, color: 'var(--onDeep)', lineHeight: 0.9 }}>Veierland</div>
-              <Label color="var(--onDeepDim)" style={{ fontSize: 9.5 }}>{ferryName(getOsloDate())} · Ferge</Label>
+              <Label color="var(--onDeepDim)" style={{ fontSize: 9.5 }}>{sesong(rutedata(), ymd(getOsloDate())).ferge} · Ferge</Label>
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -187,7 +190,7 @@ export function HomeScreen({ from, to, weather, animate, texture, onEditFrom, on
             <CompassMark size={34} color="var(--onDeep)" opacity={0.85} />
             <div style={{ textAlign: 'left' }}>
               <div style={{ fontFamily: 'var(--num)', fontSize: 25, color: 'var(--onDeep)', lineHeight: 0.9 }}>Veierland</div>
-              <Label color="var(--onDeepDim)" style={{ fontSize: 9.5 }}>{ferryName(getOsloDate())} · Ferge</Label>
+              <Label color="var(--onDeepDim)" style={{ fontSize: 9.5 }}>{sesong(rutedata(), ymd(getOsloDate())).ferge} · Ferge</Label>
             </div>
           </button>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -236,10 +239,10 @@ export function HomeScreen({ from, to, weather, animate, texture, onEditFrom, on
               <button onClick={() => onOpenTrip(dep)} style={{ display: 'block', width: '100%', textAlign: 'left', background: 'transparent', border: 'none', padding: 0, cursor: 'pointer', position: 'relative', zIndex: 2 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <Label color="var(--onDeepDim)">Neste avgang</Label>
-                  <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 12, color: 'var(--onDeep)', padding: '4px 11px', borderRadius: 99, background: 'rgba(255,255,255,0.10)' }}>{dep.dayLabel}</span>
+                  <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 12, color: 'var(--onDeep)', padding: '4px 11px', borderRadius: 99, background: 'rgba(255,255,255,0.10)' }}>{dagEtikett(dep.dato, nu)}</span>
                 </div>
                 <div style={{ marginTop: 6, display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
-                  <NumTime size={64} color="var(--onDeep)">{dep.startTime}</NumTime>
+                  <NumTime size={64} color="var(--onDeep)">{dep.avgang}</NumTime>
                   {countdown != null && countdown > 0 && !delay && (
                     <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 17, color: 'var(--accentOnDeep)', whiteSpace: 'nowrap' }}>om {fmtCountdown(countdown)}</span>
                   )}
@@ -248,7 +251,7 @@ export function HomeScreen({ from, to, weather, animate, texture, onEditFrom, on
                   )}
                 </div>
                 <div style={{ marginTop: 6, fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 14, color: 'var(--onDeepDim)' }}>
-                  {stopsMap[from]} → {stopsMap[to]} · fremme {dep.endTime}
+                  {stopsMap[from]} → {stopsMap[to]} · fremme {dep.ankomst}
                 </div>
                 {delay && (
                   <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: 8, padding: '9px 12px', borderRadius: 'var(--radSm)', background: 'color-mix(in srgb, var(--warn) 20%, transparent)', fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 13, color: 'color-mix(in srgb, var(--warn) 55%, white)', lineHeight: 1.35 }}>
@@ -266,20 +269,20 @@ export function HomeScreen({ from, to, weather, animate, texture, onEditFrom, on
             </DeepBand>
 
             {(() => {
-              const bs = bookingStatus(dep);
-              if (!bs.required) return null;
+              const bs = fristStatus(dep, naa());
+              if (!bs.pakrevd) return null;
               return (
-                <div style={{ background: bs.passed ? 'color-mix(in srgb, var(--bad) 14%, var(--surface))' : 'color-mix(in srgb, var(--bad) 10%, var(--surface))', borderBottom: '1px solid color-mix(in srgb, var(--bad) 22%, transparent)', padding: '12px 20px', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <div style={{ background: bs.passert ? 'color-mix(in srgb, var(--bad) 14%, var(--surface))' : 'color-mix(in srgb, var(--bad) 10%, var(--surface))', borderBottom: '1px solid color-mix(in srgb, var(--bad) 22%, transparent)', padding: '12px 20px', display: 'flex', flexDirection: 'column', gap: 6 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <Icon name="alert" size={16} color="var(--bad)" stroke={2.2} style={{ flexShrink: 0 }} />
                     <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 13, color: 'var(--bad)' }}>
-                      {bs.passed ? 'Bestillingsfrist er passert' : 'Forhåndsbestilling kreves'}
+                      {bs.passert ? 'Bestillingsfrist er passert' : 'Forhåndsbestilling kreves'}
                     </span>
                   </div>
                   <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 500, fontSize: 12.5, color: 'var(--inkDim)', paddingLeft: 24, lineHeight: 1.4 }}>
-                    {bs.passed ? 'Du kan ikke lenger bestille denne avgangen per telefon.' : bs.label}
+                    {bs.passert ? 'Du kan ikke lenger bestille denne avgangen per telefon.' : fristTekst(bs)}
                   </div>
-                  {!bs.passed && (
+                  {!bs.passert && (
                     <a href="tel:91888219" style={{ marginTop: 4, marginLeft: 24, display: 'inline-flex', alignItems: 'center', gap: 7, padding: '9px 16px', borderRadius: 'var(--radSm)', background: 'var(--bad)', textDecoration: 'none', alignSelf: 'flex-start' }}>
                       <Icon name="phone" size={14} color="var(--onStatus)" stroke={2} />
                       <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 13, color: 'var(--onStatus)' }}>Ring · 918 88 219</span>
@@ -288,8 +291,8 @@ export function HomeScreen({ from, to, weather, animate, texture, onEditFrom, on
                 </div>
               );
             })()}
-            <button onClick={() => onSeeAll(dep.dateStr)} style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '15px 20px', background: 'transparent', border: 'none', cursor: 'pointer' }}>
-              <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 14.5, color: 'var(--ink)' }}>Se alle avganger {dep.dayLabel.toLowerCase()}</span>
+            <button onClick={() => onSeeAll(dep.dato)} style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '15px 20px', background: 'transparent', border: 'none', cursor: 'pointer' }}>
+              <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 14.5, color: 'var(--ink)' }}>Se alle avganger {dagEtikett(dep.dato, nu).toLowerCase()}</span>
               <Icon name="chevronRight" size={18} color="var(--inkDim)" stroke={2} />
             </button>
           </div>
@@ -306,16 +309,16 @@ export function HomeScreen({ from, to, weather, animate, texture, onEditFrom, on
             <Label color="var(--onDeepDim)" style={{ fontSize: 10, paddingLeft: 4 }}>Deretter</Label>
             <div style={{ marginTop: 8, display: 'grid', gridTemplateColumns: `repeat(${later.length}, 1fr)`, gap: 8 }}>
               {later.map(trip => {
-                const cd = trip.dateStr === ymd(getOsloDate()) ? minsUntil(trip.dateStr, trip.startTime) : null;
-                const booking = bookingStatus(trip).required;
-                const sub = trip.dayLabel !== dep?.dayLabel ? trip.dayLabel : cd != null && cd < 180 ? `om ${fmtCountdown(cd)}` : `fremme ${trip.endTime}`;
+                const cd = trip.dato === ymd(getOsloDate()) ? minsUntil(trip.dato, trip.avgang) : null;
+                const booking = fristStatus(trip, naa()).pakrevd;
+                const sub = trip.dato !== dep?.dato ? dagEtikett(trip.dato, nu) : cd != null && cd < 180 ? `om ${fmtCountdown(cd)}` : `fremme ${trip.ankomst}`;
                 return (
                   <button
-                    key={trip.id + trip.dateStr}
+                    key={trip.rundturId + trip.dato}
                     onClick={() => onOpenTrip(trip)}
                     style={{ textAlign: 'left', padding: '12px 12px 11px', borderRadius: 'var(--radSm)', background: 'rgba(255,255,255,0.07)', border: booking ? '1px solid color-mix(in srgb, var(--bad) 50%, transparent)' : '1px solid rgba(255,255,255,0.12)', cursor: 'pointer', minWidth: 0 }}
                   >
-                    <NumTime size={28} color="var(--onDeep)">{trip.startTime}</NumTime>
+                    <NumTime size={28} color="var(--onDeep)">{trip.avgang}</NumTime>
                     <div style={{ marginTop: 5, fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 12, color: booking ? 'var(--bad)' : 'var(--onDeepDim)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       {booking ? 'Må bestilles' : sub}
                     </div>

@@ -9,9 +9,8 @@ import * as d from '../../../../src/data';
 import type { FerryLoop } from '../../../../src/data';
 
 const hist = JSON.parse(readFileSync(process.argv[2], 'utf8')) as { days: { day: string; points: number; gapsOver5min: number; calls?: string[]; error?: string }[] };
-const ferryData = readFileSync('src/ferryData.ts', 'utf8');
-const MAINT = ferryData.match(/MAINTENANCE = \{ from: '([\d-]+)', to: '([\d-]+)' \}/)!;
-const SUMMER = ferryData.match(/SUMMER = \{ from: '([\d-]+)', to: '([\d-]+)' \}/)!;
+const MAINT = [null, d.MAINTENANCE.from, d.MAINTENANCE.to] as const;
+const SUMMER = [null, d.SUMMER.from, d.SUMMER.to] as const;
 
 const min = (t: string) => { const [h, m, s = '0'] = t.split(':'); return +h * 60 + +m + +s / 60; };
 const fmt = (x: number) => `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(Math.floor(x % 60)).padStart(2, '0')}`;

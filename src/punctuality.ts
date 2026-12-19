@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { API_BASE } from './platform';
-import { dayTypeOf, parseYmd, seasonLabel, getOsloDate, stopKind, stopsMap } from './ferryData';
-import type { StopId, Trip } from './types';
+import { stopKind, stopsMap } from './ferryData';
+import { dagtype, sesong, type Reise } from './ruter';
+import { naa, rutedata } from './ruter/kilde';
+import type { StopId, } from './types';
 
 // Punktlighet regnet ut fra fergens AIS-spor (/api/ferry-history?stats=1): hvor mye hver avgang
 // har vært forsinket de siste dagene, og samlet. Lagres lokalt og hentes på nytt etter noen timer.
@@ -56,19 +58,19 @@ export function usePunctuality(): Punctuality | null {
 }
 
 // Kaia og klokkeslettet ferga går fra på turen (første kai som ikke er en bussholdeplass)
-export function boardingStop(trip: Trip): { stop: StopId; time: string } | null {
-  const ev = trip.subpath.find(e => stopKind[e.stopId] !== 'buss');
-  return ev ? { stop: ev.stopId, time: ev.time } : null;
+export function boardingStop(trip: Reise): { stop: StopId; time: string } | null {
+  const ev = trip.anlop.find(e => stopKind[e.kai] !== 'buss');
+  return ev ? { stop: ev.kai, time: ev.tid } : null;
 }
 
 // Tall for avgangen, bare når de er målt med de samme rutetidene og det finnes nok målinger
-export function tripPunctuality(p: Punctuality | null, trip: Trip): (DepStats & { stop: StopId; time: string; days: number }) | null {
+export function tripPunctuality(p: Punctuality | null, trip: Reise): (DepStats & { stop: StopId; time: string; days: number }) | null {
   const board = boardingStop(trip);
   if (!p || !board) return null;
-  if (p.timesFrom && trip.dateStr < p.timesFrom) return null;
-  const date = parseYmd(trip.dateStr);
-  if (seasonLabel(date) !== seasonLabel(getOsloDate())) return null;
-  const day = ({ monfri: 'monFri', sat: 'sat', sun: 'sun' } as const)[dayTypeOf(date)];
+  if (p.timesFrom && trip.dato < p.timesFrom) return null;
+  const data = rutedata();
+  if (sesong(data, trip.dato).etikett !== sesong(data, naa().dato).etikett) return null;
+  const day = ({ monfri: 'monFri', sat: 'sat', sun: 'sun' } as const)[dagtype(trip.dato)];
   const s = p.departures[`${day}|${board.stop}|${board.time}`];
   return s && s.n >= MIN_PER_DEPARTURE ? { ...s, ...board, days: p.days.length } : null;
 }

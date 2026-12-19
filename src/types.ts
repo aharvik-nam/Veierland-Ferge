@@ -1,30 +1,5 @@
 export type StopId = 'buss_tbg' | 'tenvik' | 'vestgarden' | 'engo' | 'tangen' | 'buss_tenv';
 
-export interface TripWarning {
-  type: 'booking' | 'engo';
-  text: string;
-  deadline?: string;
-}
-
-export interface TripEvent {
-  key: string;
-  time: string;
-  stopId: StopId;
-  name: string;
-}
-
-export interface Trip {
-  id: string;
-  subpath: TripEvent[];
-  duration: number;
-  startTime: string;
-  startStop: StopId;
-  endTime: string;
-  warnings: TripWarning[];
-  dateStr: string;
-  dayLabel: string;
-}
-
 export type ThemeKey = 'fjord' | 'driftwood' | 'midnattsol' | 'lanterne';
 export type StyleKey = 'sjokart' | 'tavle' | 'mykt';
 

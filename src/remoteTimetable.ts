@@ -1,20 +1,8 @@
-import type { FerryLoop } from './data';
+import type { DagLoops as DayLoops, Rutedata as RemoteTimetable } from './ruter/typer';
 import { API_BASE } from './platform';
 
 // Rutetider hentet fra serveren (public/timetable.json, generert fra data.ts ved bygg),
 // slik at den installerte appen får nye rutetider uten ny versjon i app-butikkene.
-
-export interface DayLoops { monFri: FerryLoop[]; sat: FerryLoop[]; sun: FerryLoop[] }
-
-export interface RemoteTimetable {
-  version: 1;
-  generated: string;
-  maintenance?: { from: string; to: string };          // M/F Humla-perioden (yyyy-mm-dd)
-  timesFrom?: string;                                  // når gjeldende rutetider trådte i kraft (punktlighet)
-  periods: { name: string; from: string; to: string; loops: DayLoops }[]; // daterte unntak
-  summer: { from: string; to: string; loops: DayLoops }; // mm-dd, gjentas hvert år
-  normal: { loops: DayLoops };
-}
 
 const KEY = 'vf_remote_timetable';
 const REFRESH_MS = 30 * 60 * 1000;
