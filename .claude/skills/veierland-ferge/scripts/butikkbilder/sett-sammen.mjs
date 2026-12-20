@@ -18,9 +18,9 @@ const ios = [
   ['1-hjem', 'Neste ferge – med én gang', 'Klokkeslett, nedtelling og ferga live'],
   ['2-kart', 'Se hvor ferga er', 'Live på kartet, med tider for hver kai'],
   ['3-detalj', 'Alt om avgangen', 'Stopp, tider og bestilling samlet'],
-  ['4-avganger', 'Alle dagens avganger', 'Bla mellom dager og planlegg turen'],
+  ['4-fra-veierland', 'Til eller fra Veierland', 'Ett trykk – og alle dagens avganger'],
   ['5-rutetabell', 'Hele rutetabellen', 'Til og fra Veierland, for alle dager'],
-  ['6-mork', 'Velg ditt fargetema', 'Også i mørke farger'],
+  ['6-lys', 'Lyst eller mørkt', 'Følger telefonen – med stor tekst om du vil'],
 ];
 const ipad = [
   ['1-passasjer', 'Hele oversikten på én skjerm', 'Velg fra og til – avgangene og ferga ved siden av'],
@@ -36,10 +36,10 @@ const css = (s) => `
   @font-face { font-family: SG; src: url(file://${fonts}/space-grotesk/files/space-grotesk-latin-500-normal.woff2); font-weight: 500; }
   @font-face { font-family: IS; src: url(file://${fonts}/instrument-serif/files/instrument-serif-latin-400-normal.woff2); }
   * { margin: 0; box-sizing: border-box; }
-  body { width: ${s.W}px; height: ${s.H}px; overflow: hidden; background: radial-gradient(120% 70% at 50% 0%, #0E5365 0%, #07313C 60%, #052530 100%); }
-  .cap { position: absolute; top: ${s.cap.top}px; left: 0; right: 0; text-align: center; color: #EAF6F2; padding: 0 ${s.cap.pad}px; }
+  body { width: ${s.W}px; height: ${s.H}px; overflow: hidden; background: radial-gradient(120% 70% at 50% 0%, #1F4A73 0%, #0B1F33 60%, #071626 100%); }
+  .cap { position: absolute; top: ${s.cap.top}px; left: 0; right: 0; text-align: center; color: #FFFFFF; padding: 0 ${s.cap.pad}px; }
   h1 { font-family: IS; font-weight: 400; font-size: ${s.cap.h}px; line-height: 1.02; letter-spacing: -0.01em; }
-  p { font-family: SG; font-weight: 500; font-size: ${s.cap.p}px; color: rgba(234,246,242,.72); margin-top: ${s.cap.gap}px; }
+  p { font-family: SG; font-weight: 500; font-size: ${s.cap.p}px; color: rgba(255,255,255,.80); margin-top: ${s.cap.gap}px; }
   .shot { position: absolute; left: 50%; top: ${s.top}px; width: ${s.shotW}px; transform: translateX(-50%); border-radius: ${s.shotW * s.rad}px; overflow: hidden;
           box-shadow: 0 ${s.shotW * 0.03}px ${s.shotW * 0.1}px rgba(0,0,0,.45), 0 0 0 ${Math.max(6, Math.round(s.shotW * 0.008))}px rgba(255,255,255,.14); }
   .shot img { display: block; width: 100%; }`;
