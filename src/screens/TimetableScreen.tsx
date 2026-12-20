@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
 import { Icon } from '../components/Icons';
-import { DeepBand, Label } from '../components/Atoms';
-import { HumlaNotice } from '../components/HumlaNotice';
 import { getOsloDate, stopKind, ymd } from '../ferryData';
 import { dagtype, kaier, rundturer, sesong, tabellDato, tidTilMin, type Dagtype, type Rundtur } from '../ruter';
 import { rutedata } from '../ruter/kilde';
@@ -76,11 +74,11 @@ const DAY_LABELS: { key: DayKey; label: string }[] = [
 
 function Segmented<T extends string>({ value, options, onChange }: { value: T; options: { key: T; label: string }[]; onChange: (v: T) => void }) {
   return (
-    <div style={{ display: 'flex', padding: 4, gap: 4, borderRadius: 99, background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.12)' }}>
+    <div style={{ display: 'flex', padding: 4, gap: 4, borderRadius: 16, background: 'rgba(var(--glassRgb),0.08)', border: '1.5px solid rgba(var(--glassRgb),0.14)' }}>
       {options.map(o => {
         const on = o.key === value;
         return (
-          <button key={o.key} onClick={() => onChange(o.key)} style={{ flex: 1, padding: '9px 6px', borderRadius: 99, border: 'none', cursor: 'pointer', background: on ? 'var(--accent)' : 'transparent', fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 13.5, color: on ? 'var(--accentInk)' : 'var(--onDeep)', whiteSpace: 'nowrap' }}>
+          <button key={o.key} onClick={() => onChange(o.key)} aria-pressed={on} style={{ flex: 1, padding: '11px 6px', borderRadius: 12, border: 'none', cursor: 'pointer', background: on ? 'var(--onDeep)' : 'transparent', fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 15, color: on ? 'var(--deep)' : 'var(--onDeepDim)', whiteSpace: 'nowrap' }}>
             {o.label}
           </button>
         );
@@ -96,7 +94,7 @@ interface TimetableScreenProps {
   onOpenSettings: () => void;
 }
 
-export function TimetableScreen({ from, animate, texture, onOpenSettings }: TimetableScreenProps) {
+export function TimetableScreen({ from, onOpenSettings }: TimetableScreenProps) {
   const now = getOsloDate();
   // Tabellen viser sesongens faste ruter; på en dag med egne ruter (julaften o.l.) neste vanlige dag
   const data = rutedata(), idag = ymd(now), dato = tabellDato(data, idag), ses = sesong(data, dato);
@@ -131,29 +129,27 @@ export function TimetableScreen({ from, animate, texture, onOpenSettings }: Time
 
   return (
     <div style={{ minHeight: '100dvh', background: 'linear-gradient(180deg, var(--deep) 0%, var(--deep2) 55%, var(--deep) 100%)' }}>
-      <DeepBand animate={animate} texture={texture} waves={false} style={{ padding: 'calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 20px) 18px 6px', background: 'transparent' }}>
+      <div style={{ padding: 'calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 20px) 18px 6px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, position: 'relative', zIndex: 2 }}>
           <div style={{ flex: 1 }}>
-            <div style={{ fontFamily: 'var(--num)', fontSize: 28, color: 'var(--onDeep)', lineHeight: 1 }}>Rutetabell</div>
-            <Label color="var(--onDeepDim)" style={{ fontSize: 13, display: 'block', marginTop: 6 }}>{ses.etikett}</Label>
+            <div style={{ fontFamily: 'var(--brand)', fontSize: 32, color: 'var(--onDeep)', lineHeight: 1 }}>Rutetabell</div>
+            <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 14, color: 'var(--onDeepDim)', marginTop: 6 }}>{ses.etikett}</div>
           </div>
-          <button onClick={onOpenSettings} aria-label="Innstillinger" style={{ width: 40, height: 40, borderRadius: 99, background: 'rgba(255,255,255,0.10)', border: '1px solid rgba(255,255,255,0.14)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
+          <button onClick={onOpenSettings} aria-label="Innstillinger" style={{ width: 44, height: 44, borderRadius: 99, background: 'rgba(var(--glassRgb),0.08)', border: '1.5px solid rgba(var(--glassRgb),0.14)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
             <Icon name="settings" size={18} color="var(--onDeep)" stroke={1.9} />
           </button>
         </div>
-      </DeepBand>
+      </div>
 
       <div style={{ padding: '12px 18px calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 96px)', display: 'flex', flexDirection: 'column', gap: 10 }}>
         <Segmented<Dir> value={dir} onChange={setDir} options={[{ key: 'til', label: 'Til Veierland' }, { key: 'fra', label: 'Fra Veierland' }]} />
         <Segmented<DayKey> value={day} onChange={setDay} options={DAY_LABELS} />
 
-        <HumlaNotice date={now} variant="deep" style={{ marginTop: 2 }} />
-
         {/* tabellen: én rad per avgang, én kolonne per kai */}
         <div style={{ marginTop: 2, borderRadius: 'var(--rad)', background: 'var(--surface)', overflow: 'hidden', boxShadow: '0 16px 40px -24px rgba(0,0,0,0.6)' }}>
           <div style={{ display: 'grid', gridTemplateColumns: `repeat(${cols.length}, 1fr)`, padding: '12px 14px 10px', borderBottom: '1px solid var(--line)' }}>
             {cols.map(c => (
-              <div key={c.label} style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 12.5, letterSpacing: '0.04em', color: c.bus ? 'var(--inkDim)' : 'var(--ink)', textAlign: 'center', whiteSpace: 'nowrap' }}>{c.label}</div>
+              <div key={c.label} style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 14, color: c.bus ? 'var(--inkDim)' : 'var(--ink)', textAlign: 'center', whiteSpace: 'nowrap' }}>{c.label}</div>
             ))}
           </div>
           {rows.length === 0 ? (
@@ -163,13 +159,13 @@ export function TimetableScreen({ from, animate, texture, onOpenSettings }: Time
             const isNext = i === nextIndex;
             const booking = r.tur.bestilling != null;
             return (
-              <div key={r.tur.id} style={{ display: 'grid', gridTemplateColumns: `repeat(${cols.length}, 1fr)`, alignItems: 'center', padding: '9px 14px', borderTop: i === 0 ? 'none' : '1px solid var(--line)', background: isNext ? 'color-mix(in srgb, var(--accent) 14%, var(--surface))' : 'transparent', boxShadow: isNext ? 'inset 3px 0 0 var(--accent)' : 'none', opacity: past ? 0.6 : 1 }}>
+              <div key={r.tur.id} style={{ display: 'grid', gridTemplateColumns: `repeat(${cols.length}, 1fr)`, alignItems: 'center', padding: '11px 14px', borderTop: i === 0 ? 'none' : '1px solid var(--line)', background: isNext ? 'color-mix(in srgb, var(--accent) 22%, var(--surface))' : 'transparent', boxShadow: isNext ? 'inset 4px 0 0 var(--accent)' : 'none', opacity: past ? 0.6 : 1 }}>
                 {cols.map((c, ci) => {
                   const t = c.get(r.tur);
                   const red = !!t && (booking || (c.engo && r.tur.rodEngo));
                   const firstFerry = ci === cols.findIndex(x => !x.bus);
                   return (
-                    <div key={c.label} style={{ textAlign: 'center', fontFamily: "'Space Grotesk', sans-serif", fontVariantNumeric: 'tabular-nums', fontSize: c.bus ? 13.5 : 15.5, fontWeight: firstFerry || red ? 700 : 500, color: !t ? 'var(--inkDim)' : red ? 'var(--bad)' : c.bus ? 'var(--inkDim)' : 'var(--ink)', opacity: t ? 1 : 0.35 }}>
+                    <div key={c.label} style={{ textAlign: 'center', fontFamily: "'Space Grotesk', sans-serif", fontVariantNumeric: 'tabular-nums', fontSize: c.bus ? 15 : 17.5, fontWeight: firstFerry || red || isNext ? 700 : 500, color: !t ? 'var(--inkDim)' : red ? 'var(--bad)' : c.bus ? 'var(--inkDim)' : 'var(--ink)', opacity: t ? 1 : 0.35 }}>
                       {t ?? '–'}
                     </div>
                   );
@@ -182,25 +178,25 @@ export function TimetableScreen({ from, animate, texture, onOpenSettings }: Time
         {/* forklaring */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 4 }}>
           {(hasRedEngo || bookingText) && (
-            <a href="tel:91888219" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 'var(--radSm)', background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.12)', textDecoration: 'none' }}>
+            <a href="tel:91888219" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 'var(--radSm)', background: 'rgba(var(--glassRgb),0.07)', border: '1px solid rgba(var(--glassRgb),0.12)', textDecoration: 'none' }}>
               <Icon name="phone" size={16} color="var(--accentOnDeep)" stroke={2} style={{ flexShrink: 0 }} />
-              <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 13, color: 'var(--onDeep)', lineHeight: 1.4 }}>
+              <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 14.5, color: 'var(--onDeep)', lineHeight: 1.4 }}>
                 {[hasRedEngo && 'Røde Engø-tider må forhåndsbestilles.', bookingText].filter(Boolean).join(' ')} Ring fergen: 918 88 219
               </span>
             </a>
           )}
           {dagNavn && (
-            <div style={{ padding: '0 4px', fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 12.5, color: 'var(--onDeep)', lineHeight: 1.45 }}>
-              {dagNavn}: egne ruter i dag. Se Avganger for dagens tider.
+            <div style={{ padding: '0 4px', fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 14, color: 'var(--onDeep)', lineHeight: 1.45 }}>
+              {dagNavn}: egne ruter i dag. Se «Neste» for dagens tider.
             </div>
           )}
           {humla && aktive.includes('engo') && (
-            <div style={{ padding: '0 4px', fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 12.5, color: 'var(--onDeepDim)', lineHeight: 1.45 }}>
+            <div style={{ padding: '0 4px', fontFamily: "'Space Grotesk', sans-serif", fontWeight: 500, fontSize: 14, color: 'var(--onDeepDim)', lineHeight: 1.45 }}>
               All retur til Engø går fra Tangen.
             </div>
           )}
           {overall && (
-            <div style={{ padding: '0 4px', display: 'flex', alignItems: 'flex-start', gap: 7, fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 12.5, color: 'var(--onDeepDim)', lineHeight: 1.45 }}>
+            <div style={{ padding: '0 4px', display: 'flex', alignItems: 'flex-start', gap: 7, fontFamily: "'Space Grotesk', sans-serif", fontWeight: 500, fontSize: 14, color: 'var(--onDeepDim)', lineHeight: 1.45 }}>
               <Icon name="clock" size={13} color="currentColor" stroke={2} style={{ flexShrink: 0, marginTop: 2 }} />
               <span>Punktlighet siste {overall.days} dager: {overall.pct} % av avgangene gikk innen 3 min etter rutetid{overall.avg >= 1 ? `, i snitt ${Math.round(overall.avg)} min forsinket` : ''}.</span>
             </div>

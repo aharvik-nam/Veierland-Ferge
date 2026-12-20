@@ -17,7 +17,7 @@ export function Label({ children, color = 'var(--onDeepDim)', style = {} }: { ch
 // ── NumTime ──────────────────────────────────────────────────
 export function NumTime({ children, size = 40, color = 'var(--ink)', style = {} }: { children: React.ReactNode; size?: number; color?: string; style?: React.CSSProperties }) {
   return (
-    <span style={{ fontFamily: 'var(--num)', fontWeight: 400, fontSize: size, lineHeight: 0.95, color, letterSpacing: '0.01em', fontFeatureSettings: '"tnum"', ...style }}>
+    <span style={{ fontFamily: 'var(--num)', fontWeight: 700, fontSize: size * 0.86, lineHeight: 1, color, letterSpacing: '-0.035em', fontFeatureSettings: '"tnum"', ...style }}>
       {children}
     </span>
   );
@@ -40,7 +40,7 @@ export function StopDot({ role, size = 11 }: { role: 'from' | 'to' | 'via'; size
 export function WeatherChip({ weather, onDeep = true, onClick }: { weather: Weather | null; onDeep?: boolean; onClick?: () => void }) {
   const col = onDeep ? 'var(--onDeep)' : 'var(--ink)';
   const Tag = onClick ? 'button' : 'div';
-  const chipStyle: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 9, padding: '7px 13px', borderRadius: 99, background: onDeep ? 'rgba(255,255,255,0.08)' : 'var(--surfaceAlt)', border: onDeep ? '1px solid rgba(255,255,255,0.10)' : '1px solid var(--line)', cursor: onClick ? 'pointer' : 'default' };
+  const chipStyle: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 9, padding: '7px 13px', borderRadius: 99, background: onDeep ? 'rgba(var(--glassRgb),0.08)' : 'var(--surfaceAlt)', border: onDeep ? '1px solid rgba(var(--glassRgb),0.10)' : '1px solid var(--line)', cursor: onClick ? 'pointer' : 'default' };
   if (!weather) {
     // No data (yet) — keep the chip visible and tappable; the weather sheet fetches on its own
     if (!onClick) return <div style={{ height: 36 }} />;
@@ -56,7 +56,7 @@ export function WeatherChip({ weather, onDeep = true, onClick }: { weather: Weat
     <Tag onClick={onClick} style={chipStyle}>
       <Icon name={wp.name} size={17} color={col} stroke={1.8} />
       <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 13, color: col }}>{Math.round(weather.temp)}°</span>
-      <span style={{ width: 1, height: 12, background: onDeep ? 'rgba(255,255,255,0.18)' : 'var(--line)' }} />
+      <span style={{ width: 1, height: 12, background: onDeep ? 'rgba(var(--glassRgb),0.18)' : 'var(--line)' }} />
       <Icon name="wind" size={15} color={col} stroke={1.8} style={{ opacity: 0.8 }} />
       <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 13, color: col }}>
         {weather.wind.toFixed(0)}<span style={{ fontSize: 12, opacity: 0.85 }}> m/s</span>
@@ -102,7 +102,7 @@ export function TravelChips({ stop, onDeep = false, showCar: showCarProp, showWa
   const dim = onDeep ? 'var(--onDeepDim)' : 'var(--inkDim)';
 
   const chip = (icon: 'car' | 'walk', big: string, small: string) => (
-    <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 10, padding: '11px 13px', borderRadius: 'var(--radSm)', background: onDeep ? 'rgba(255,255,255,0.07)' : 'var(--surfaceAlt)', border: onDeep ? '1px solid rgba(255,255,255,0.09)' : '1px solid var(--line)' }}>
+    <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 10, padding: '11px 13px', borderRadius: 'var(--radSm)', background: onDeep ? 'rgba(var(--glassRgb),0.07)' : 'var(--surfaceAlt)', border: onDeep ? '1px solid rgba(var(--glassRgb),0.09)' : '1px solid var(--line)' }}>
       <Icon name={icon} size={19} color={dim} stroke={1.9} />
       <div>
         <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 15, color: col, lineHeight: 1, whiteSpace: 'nowrap' }}>{big}</div>
@@ -197,101 +197,12 @@ export function StopPicker({ open, title, selected, exclude, which, onPick, onCl
   );
 }
 
-// ── RouteCard ────────────────────────────────────────────────
-export function RouteCard({ from, to, onEditFrom, onEditTo, onSwap }: { from: StopId; to: StopId; onEditFrom: () => void; onEditTo: () => void; onSwap: () => void }) {
-  const Row = ({ role, stop, onEdit }: { role: 'from' | 'to'; stop: StopId; onEdit: () => void }) => (
-    <button onClick={onEdit} style={{ display: 'flex', alignItems: 'center', gap: 14, width: '100%', background: 'transparent', border: 'none', padding: '4px 0', cursor: 'pointer', textAlign: 'left' }}>
-      <StopDot role={role} />
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <Label>{role === 'from' ? 'Fra' : 'Til'}</Label>
-        <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 21, color: 'var(--onDeep)', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{stopsMap[stop]}</div>
-      </div>
-      <Icon name="chevronDown" size={18} color="var(--onDeepDim)" stroke={2} />
-    </button>
-  );
-  return (
-    <div style={{ position: 'relative', background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 'var(--rad)', padding: '16px 18px' }}>
-      <Row role="from" stop={from} onEdit={onEditFrom} />
-      <div style={{ display: 'flex', alignItems: 'center', gap: 14, margin: '6px 0' }}>
-        <div style={{ width: 11, display: 'flex', justifyContent: 'center' }}>
-          <div style={{ width: 2, height: 22, background: 'repeating-linear-gradient(var(--onDeepDim) 0 3px, transparent 3px 7px)' }} />
-        </div>
-        <div style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.10)' }} />
-        <button onClick={onSwap} aria-label="Bytt avreise og ankomst" style={{ width: 40, height: 40, borderRadius: 99, background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.20)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: '0 4px 14px rgba(0,0,0,0.25)' }}>
-          <Icon name="swap" size={19} color="var(--onDeep)" stroke={2.2} />
-        </button>
-      </div>
-      <Row role="to" stop={to} onEdit={onEditTo} />
-    </div>
-  );
-}
-
 // ── TripCard ─────────────────────────────────────────────────
 export function viaLabel(trip: Reise): string {
   const via = trip.anlop.slice(1, -1);
   if (via.length === 0) return 'Direkte';
   if (via.length === 1) return `via ${stopShort[via[0].kai]}`;
   return `${via.length} stopp underveis`;
-}
-
-export function TripCard({ trip, isNext, countdown, onClick }: { trip: Reise; isNext: boolean; countdown: number | null; onClick: () => void }) {
-  const bs = fristStatus(trip, naa());
-  const engo = trip.varsler.find(w => w.type === 'engo');
-  return (
-    <button onClick={onClick} style={{ width: '100%', textAlign: 'left', cursor: 'pointer', borderRadius: 'var(--rad)', overflow: 'hidden', border: bs.pakrevd ? '1.5px solid color-mix(in srgb, var(--bad) 45%, transparent)' : isNext ? '1.5px solid var(--accent)' : '1px solid var(--line)', background: 'var(--surface)', padding: 0, boxShadow: isNext ? '0 10px 30px -12px color-mix(in srgb, var(--accent) 50%, transparent)' : '0 1px 2px rgba(0,0,0,0.03)' }}>
-      {isNext && !bs.pakrevd && (
-        <div style={{ background: 'var(--accent)', padding: '7px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-          <Label color="var(--accentInk)" style={{ fontSize: 13, whiteSpace: 'nowrap' }}>Neste avgang</Label>
-          {countdown != null && <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 13, color: 'var(--accentInk)', whiteSpace: 'nowrap' }}>om {fmtCountdown(countdown)}</span>}
-        </div>
-      )}
-      {bs.pakrevd && (
-        <div style={{ background: bs.passert ? 'color-mix(in srgb, var(--bad) 18%, var(--surface))' : 'color-mix(in srgb, var(--bad) 12%, var(--surface))', padding: '9px 16px', borderBottom: '1px solid color-mix(in srgb, var(--bad) 25%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-            <Icon name="alert" size={14} color="var(--bad)" stroke={2.2} style={{ flexShrink: 0 }} />
-            <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 12.5, color: 'var(--bad)', lineHeight: 1.3 }}>
-              {bs.passert ? 'Bestillingsfrist passert' : 'Forhåndsbestilling kreves'}
-            </span>
-          </div>
-          {!bs.passert && (
-            <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 12.5, color: 'var(--bad)', textAlign: 'right', lineHeight: 1.3, flexShrink: 1 }}>{fristTekst(bs).match(/\(.+\)/)?.[0]?.replace(/[()]/g, '') ?? ''}</span>
-          )}
-        </div>
-      )}
-      <div style={{ padding: '15px 16px', display: 'flex', alignItems: 'center', gap: 12 }}>
-        <div style={{ textAlign: 'center' }}>
-          <NumTime size={34}>{trip.avgang}</NumTime>
-          <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 12, color: 'var(--inkDim)', marginTop: 3 }}>{stopShort[trip.fra]}</div>
-        </div>
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-          <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 12, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--inkDim)' }}>{trip.minutter} min</span>
-          <div style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 4 }}>
-            <div style={{ width: 6, height: 6, borderRadius: 99, background: 'var(--accent2)' }} />
-            <div style={{ flex: 1, height: 1.5, background: 'var(--line)' }} />
-            <Icon name="arrowRight" size={15} color="var(--inkDim)" stroke={2} />
-          </div>
-          <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 12.5, letterSpacing: '0.04em', color: 'var(--inkDim)' }}>{viaLabel(trip)}</span>
-        </div>
-        <div style={{ textAlign: 'center' }}>
-          <NumTime size={30} color="var(--inkDim)">{trip.ankomst}</NumTime>
-          <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 12, color: 'var(--inkDim)', marginTop: 3 }}>{stopShort[trip.anlop[trip.anlop.length - 1].kai]}</div>
-        </div>
-        <Icon name="chevronRight" size={18} color="var(--inkDim)" stroke={2} style={{ opacity: 0.5 }} />
-      </div>
-      {bs.pakrevd && !bs.passert && (
-        <a href="tel:91888219" onClick={e => e.stopPropagation()} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '10px 16px', background: 'var(--bad)', textDecoration: 'none', borderTop: '1px solid color-mix(in srgb, var(--bad) 40%, transparent)' }}>
-          <Icon name="phone" size={15} color="var(--onStatus)" stroke={2} />
-          <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 13, color: 'var(--onStatus)' }}>Ring fergen · 918 88 219</span>
-        </a>
-      )}
-      {engo && !bs.pakrevd && (
-        <div style={{ padding: '8px 16px', background: 'color-mix(in srgb, var(--bad) 8%, var(--surface))', borderTop: '1px solid color-mix(in srgb, var(--bad) 20%, transparent)', display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Icon name="phone" size={14} color="var(--bad)" stroke={2} />
-          <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 12.5, color: 'var(--bad)' }}>Engø-anløp må forhåndsbestilles – ring fergen</span>
-        </div>
-      )}
-    </button>
-  );
 }
 
 // ── CallButton ───────────────────────────────────────────────

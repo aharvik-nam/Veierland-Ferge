@@ -84,7 +84,7 @@ interface FerryGlyphProps {
   stroke?: string;
 }
 
-export function FerryGlyph({ size = 64, hull = '#E2613B', cabin = '#FBF6EA', stroke = 'rgba(0,0,0,0.25)' }: FerryGlyphProps) {
+export function FerryGlyph({ size = 64, hull = 'var(--accent)', cabin = '#FFFFFF', stroke = 'rgba(0,0,0,0.25)' }: FerryGlyphProps) {
   return (
     <svg width={size} height={size * 0.62} viewBox="0 0 100 62" fill="none">
       <rect x="60" y="14" width="9" height="14" rx="1.5" fill={hull} stroke={stroke} strokeWidth="1.2" />
@@ -108,7 +108,7 @@ interface WaveFieldProps {
 
 export function WaveField({
   height = 96,
-  colors = ['rgba(255,255,255,0.10)', 'rgba(255,255,255,0.16)', 'rgba(255,255,255,0.26)'],
+  colors = ['rgba(var(--glassRgb),0.10)', 'rgba(var(--glassRgb),0.16)', 'rgba(var(--glassRgb),0.26)'],
   animate = true,
   style = {},
 }: WaveFieldProps) {
@@ -161,7 +161,7 @@ export function CompassMark({ size = 30, color = 'currentColor', opacity = 0.5 }
   );
 }
 
-export function ChartTexture({ on, color = 'rgba(255,255,255,0.05)' }: { on: boolean; color?: string }) {
+export function ChartTexture({ on, color = 'rgba(var(--glassRgb),0.05)' }: { on: boolean; color?: string }) {
   if (!on) return null;
   return (
     <svg width="100%" height="100%" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice"

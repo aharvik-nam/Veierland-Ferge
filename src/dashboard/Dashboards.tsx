@@ -71,7 +71,7 @@ export function Dashboards({ from, to, weather, animate, texture, onChooseStop, 
       </div>
 
       {/* Valg av side nederst på midten; sveip fungerer også */}
-      <div style={{ position: 'absolute', left: '50%', bottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)', transform: 'translateX(-50%)', display: 'flex', gap: 4, padding: 4, borderRadius: 99, background: switchNight ? 'rgba(212,81,63,0.08)' : 'rgba(255,255,255,0.08)', border: `1px solid ${switchNight ? 'rgba(212,81,63,0.25)' : 'rgba(255,255,255,0.14)'}`, backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' }}>
+      <div style={{ position: 'absolute', left: '50%', bottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)', transform: 'translateX(-50%)', display: 'flex', gap: 4, padding: 4, borderRadius: 99, background: switchNight ? 'rgba(212,81,63,0.08)' : 'rgba(var(--glassRgb),0.08)', border: `1px solid ${switchNight ? 'rgba(212,81,63,0.25)' : 'rgba(var(--glassRgb),0.14)'}`, backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' }}>
         {PAGES.map((name, i) => (
           <button key={name} onClick={() => go(i)} aria-pressed={page === i} style={{ padding: '7px 16px', borderRadius: 99, border: 'none', cursor: 'pointer', fontFamily: font, fontWeight: 700, fontSize: 12.5, background: page === i ? (switchNight ? NIGHT_VARS['--accent2'] : 'var(--accentOnDeep)') : 'transparent', color: page === i ? (switchNight ? '#070303' : 'var(--deep)') : (switchNight ? NIGHT_VARS['--onDeepDim'] : 'var(--onDeepDim)') }}>
             {name}

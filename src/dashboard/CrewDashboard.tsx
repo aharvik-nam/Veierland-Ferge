@@ -34,7 +34,7 @@ function Tile({ label, value, sub, icon, level }: { label: string; value: React.
   const c = level != null ? levelColor(level) : null;
   return (
     <div title={level != null ? `${label}: ${LEVEL_TEXT[level]}` : undefined} style={{ minWidth: 0, padding: '8px 10px', borderRadius: 12, textAlign: 'center',
-      background: c ? `color-mix(in srgb, ${c} ${level! >= 2 ? 20 : 9}%, transparent)` : 'rgba(255,255,255,0.05)',
+      background: c ? `color-mix(in srgb, ${c} ${level! >= 2 ? 20 : 9}%, transparent)` : 'rgba(var(--glassRgb),0.05)',
       boxShadow: c ? `inset 0 4px 0 ${c}` : undefined }}>
       {icon && <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 3 }}><Icon name={icon} size={15} color="var(--onDeep)" stroke={1.8} /></div>}
       <Label style={{ fontSize: 13 }}>{label}</Label>
@@ -68,12 +68,12 @@ function NextCalls({ count, style }: { count: number; style?: React.CSSPropertie
               <span style={{ width: 10, height: 10, borderRadius: 10, flexShrink: 0, background: first ? 'var(--accentOnDeep)' : 'transparent', border: `2px solid ${first ? 'var(--accentOnDeep)' : 'var(--onDeepDim)'}` }} />
               <span style={{ fontFamily: font, fontWeight: 700, fontSize: first ? 21 : 17, color: 'var(--onDeep)', flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {stopsMap[c.kai]}
-                {c.bestilling && <span style={{ fontWeight: 600, fontSize: 13, color: 'color-mix(in srgb, var(--bad) 45%, white)' }}> · ved bestilling</span>}
+                {c.bestilling && <span style={{ fontWeight: 600, fontSize: 13, color: 'var(--badOnDeep)' }}> · ved bestilling</span>}
               </span>
               <span style={{ textAlign: 'right', flexShrink: 0 }}>
                 <span style={{ display: 'block', fontFamily: font, fontWeight: 700, fontSize: first ? 21 : 17, color: 'var(--onDeep)', fontVariantNumeric: 'tabular-nums' }}>{time}</span>
                 {first && (
-                  <span style={{ display: 'block', fontFamily: font, fontWeight: 700, fontSize: 13, color: late != null && late > 2 ? 'color-mix(in srgb, var(--warn) 55%, white)' : 'var(--accentOnDeep)' }}>
+                  <span style={{ display: 'block', fontFamily: font, fontWeight: 700, fontSize: 13, color: late != null && late > 2 ? 'var(--warnOnDeep)' : 'var(--accentOnDeep)' }}>
                     {c.beregnet != null ? `ca. ${hhmm(c.beregnet)}${late != null && late > 2 ? ` · ${late} min etter` : ''}` : mins > 0 ? `om ${fmtCountdown(mins)}` : 'nå'}
                   </span>
                 )}
@@ -182,7 +182,7 @@ export function CrewDashboard({ conditions, active, night, mode, onMode }: {
           {!alerts.length && <span style={{ display: 'flex', alignItems: 'center', gap: 7, fontFamily: font, fontSize: 13, color: 'var(--onDeepDim)' }}><Icon name="check" size={14} color="currentColor" stroke={2.2} />Ingen farevarsler fra MET</span>}
         </div>
         <button onClick={() => onMode(mode === 'auto' ? 'natt' : mode === 'natt' ? 'dag' : 'auto')} aria-label={`Nattmodus: ${modeLabel}`} title="Nattmodus: Auto (etter solen), Natt eller Dag"
-          style={{ flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, padding: '9px 12px', borderRadius: 16, background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', cursor: 'pointer', fontFamily: font, fontWeight: 700, fontSize: 12.5, color: 'var(--onDeep)' }}>
+          style={{ flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, padding: '9px 12px', borderRadius: 16, background: 'rgba(var(--glassRgb),0.06)', border: '1px solid rgba(var(--glassRgb),0.12)', cursor: 'pointer', fontFamily: font, fontWeight: 700, fontSize: 12.5, color: 'var(--onDeep)' }}>
           <Icon name={night ? 'moon' : 'sun'} size={20} color="var(--onDeep)" stroke={1.9} />
           {modeLabel}
         </button>

@@ -48,7 +48,7 @@ const stats = { generated: now.toISOString(), timesFrom: null, days, overall: { 
 async function open(w, h, dsf, init) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dsf, serviceWorkers: 'block', locale: 'nb-NO', timezoneId: 'Europe/Oslo' });
   await ctx.addInitScript(init => {
-    localStorage.setItem('onboarded', 'true'); localStorage.setItem('tourSeen', 'true');
+    
     localStorage.setItem('routeFrom', 'tenvik'); localStorage.setItem('routeTo', 'tangen');
     for (const [k, v] of Object.entries(init)) localStorage.setItem(k, v);
   }, init);
@@ -70,25 +70,24 @@ async function open(w, h, dsf, init) {
 const snap = (page, name) => page.screenshot({ path: path.join(out, `${name}.png`) });
 
 if (only === 'all' || only === 'ios') {
-  let { ctx, page } = await open(440, 956, 3, { themeKey: 'fjord', animate: 'false' });
+  let { ctx, page } = await open(440, 956, 3, { utseende: 'mork' });
   await snap(page, 'ios-1-hjem');
   await page.getByRole('button', { name: 'Vis ferga på kartet' }).click(); await page.waitForTimeout(900);
   const boats = page.getByRole('button', { name: /Andre båter/ });
   if (await boats.count()) { await boats.first().click(); await page.waitForTimeout(600); }
   await snap(page, 'ios-2-kart');
   await page.getByRole('button', { name: 'Lukk kartet' }).click(); await page.waitForTimeout(600);
-  await page.getByText('Se alle avganger', { exact: false }).click(); await page.waitForTimeout(800);
-  await page.evaluate(() => { window.scrollTo(0, 0); document.querySelectorAll('*').forEach(e => { if (e.scrollTop) e.scrollTop = 0; }); }); await page.waitForTimeout(400);
-  await snap(page, 'ios-4-avganger');
-  await page.getByText('10:05').first().click(); await page.waitForTimeout(800);
+  await page.getByRole('button', { name: 'Fra Veierland' }).click(); await page.waitForTimeout(800);
+  await snap(page, 'ios-4-fra-veierland');
+  await page.locator('[data-tour="hero-card"]').click(); await page.waitForTimeout(800);
   await snap(page, 'ios-3-detalj');
   await ctx.close();
-  ({ ctx, page } = await open(440, 956, 3, { themeKey: 'fjord', animate: 'false' }));
+  ({ ctx, page } = await open(440, 956, 3, { utseende: 'mork' }));
   await page.locator('nav[data-tour="tabbar"] button', { hasText: 'Rutetabell' }).click(); await page.waitForTimeout(800);
   await snap(page, 'ios-5-rutetabell');
   await ctx.close();
-  ({ ctx, page } = await open(440, 956, 3, { themeKey: 'driftwood', animate: 'false' }));
-  await snap(page, 'ios-6-mork');
+  ({ ctx, page } = await open(440, 956, 3, { utseende: 'lys' }));
+  await snap(page, 'ios-6-lys');
   await ctx.close();
 }
 if (only === 'all' || only === 'ipad') {

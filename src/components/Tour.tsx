@@ -7,76 +7,37 @@ interface TourStep {
   selector?: string;
 }
 
-export type TourScreen = 'onboarding' | 'home' | 'results';
-
-const TOURS: Record<TourScreen, TourStep[]> = {
-  onboarding: [
-    {
-      title: 'Velkommen til Veierland-fergen',
-      body: 'Denne appen viser deg neste avgang fra din valgte kai — med nedtelling, reiserute og informasjon om du rekker fergen.',
-      selector: undefined,
-    },
-    {
-      title: 'Velg avreisested og destinasjon',
-      body: 'Trykk på «Fra» eller «Til» for å bytte stoppested. Du kan velge mellom Tenvik på fastlandet og Vestgården, Engø og Tangen på Veierland. Bytt-pilen snur retningen.',
-      selector: 'route-picker',
-    },
-    {
-      title: 'Finn neste avgang',
-      body: 'Trykk her for å gå til hovedvisningen. Du får se neste avgang med nedtelling, kjøretid og om du rekker fergen basert på din posisjon.',
-      selector: 'find-next-btn',
-    },
-    {
-      title: 'Navigasjon',
-      body: 'Linjen nederst er alltid tilgjengelig: «Søk» viser neste avgang, «Avganger» alle dagens avganger og «Rutetabell» hele rutetabellen.',
-      selector: 'tabbar',
-    },
-  ],
-  home: [
-    {
-      title: 'Bytt rute raskt',
-      body: 'Trykk på avreise- eller ankomststedet for å endre det. Knappen i midten bytter retning — nyttig når du er på vei tilbake fra øya.',
-      selector: 'compact-route-bar',
-    },
-    {
-      title: 'Neste avgang',
-      body: 'Her vises neste ferge med klokkeslett og nedtelling. Trykk på avgangen for alle stopp og eventuelle bestillingskrav, eller «Se alle avganger» for hele dagen.',
-      selector: 'hero-card',
-    },
-    {
-      title: 'De neste avgangene',
-      body: 'Under «Deretter» ser du de neste avgangene etter den store. Trykk på en avgang for å se detaljer.',
-      selector: 'mini-cards',
-    },
-    {
-      title: 'Hvor er ferga?',
-      body: 'Her ser du hvor ferga er akkurat nå, og om den er på vei til kaia di. Trykk på kortet for å se posisjonen i kart.',
-      selector: 'ferry-live',
-    },
-    {
-      title: 'Planlegg reise',
-      body: 'Se alle avganger for valgt strekning i dag eller i morgen — eller velg en annen dato for å planlegge turen fremover.',
-      selector: 'rutetabell-btn',
-    },
-  ],
-  results: [
-    {
-      title: 'Velg dag',
-      body: 'Bla gjennom de neste 7 dagene. Trykk «Angi dato» for å velge en dato lengre frem i tid — nyttig for planlegging av helge- eller fergeturer.',
-      selector: 'day-chips',
-    },
-    {
-      title: 'Avgangsliste',
-      body: 'Alle avganger for valgt dag vises her. Siden ruller automatisk til neste kommende avgang. Avganger som har gått er grått ut, men du kan fortsatt trykke på dem for rutedetaljer.',
-      selector: 'trip-list',
-    },
-    {
-      title: 'Endre rute',
-      body: 'Trykk på stoppested­ene for å endre avreise- eller ankomststed. Bytt-pilen snur retningen — du slipper å gå tilbake til forrige side.',
-      selector: 'results-route-bar',
-    },
-  ],
-};
+const STEPS: TourStep[] = [
+  {
+    title: 'Velkommen',
+    body: 'Appen viser når ferga til og fra Veierland går, og hvor den er akkurat nå. Alt du trenger ligger på denne siden.',
+  },
+  {
+    title: 'Til eller fra Veierland',
+    body: 'Velg hvilken vei du skal. Trykk på kaiene under for å velge en annen kai eller bussen til og fra Tønsberg.',
+    selector: 'retning',
+  },
+  {
+    title: 'Neste ferge',
+    body: 'Her står neste avgang og hvor lenge det er til. Trykk på kortet for alle stopp. Må avgangen bestilles, står det her, med knapp for å ringe.',
+    selector: 'hero-card',
+  },
+  {
+    title: 'Hvor er ferga?',
+    body: 'Linja nederst i kortet sier hvor ferga er nå. Trykk «Kart» for å se den på kartet.',
+    selector: 'ferry-live',
+  },
+  {
+    title: 'Resten av dagen',
+    body: 'Under ser du resten av dagens avganger. Velg «I morgen» eller en annen dag for å planlegge.',
+    selector: 'dager',
+  },
+  {
+    title: 'Rutetabell',
+    body: 'Hele rutetabellen for hverdag, lørdag og søndag ligger i fanen «Rutetabell».',
+    selector: 'tabbar',
+  },
+];
 
 const PAD = 10;
 
@@ -132,12 +93,12 @@ function calcTooltipPos(rect: Rect | null, vp: { w: number; h: number }): Toolti
 }
 
 interface TourProps {
-  screen: TourScreen;
   onClose: () => void;
 }
 
-export function Tour({ screen, onClose }: TourProps) {
-  const steps = TOURS[screen];
+// Kort omvisning på Neste-siden. Steg med et felt som ikke vises (f.eks. ferga uten posisjon) hoppes over.
+export function Tour({ onClose }: TourProps) {
+  const steps = STEPS.filter(st => !st.selector || document.querySelector(`[data-tour="${st.selector}"]`));
   const [step, setStep] = useState(0);
   const [rect, setRect] = useState<Rect | null>(null);
   const current = steps[step];
@@ -177,9 +138,9 @@ export function Tour({ screen, onClose }: TourProps) {
     borderRight: '10px solid transparent',
     pointerEvents: 'none',
     ...(pos.arrowDir === 'up'
-      ? { top: -10, borderBottom: '10px solid rgba(255,255,255,0.13)' }
+      ? { top: -10, borderBottom: '10px solid rgba(var(--glassRgb),0.13)' }
       : pos.arrowDir === 'down'
-      ? { bottom: -10, borderTop: '10px solid rgba(255,255,255,0.13)' }
+      ? { bottom: -10, borderTop: '10px solid rgba(var(--glassRgb),0.13)' }
       : {}),
   };
 
@@ -224,7 +185,7 @@ export function Tour({ screen, onClose }: TourProps) {
             position: 'absolute',
             left: rect.x, top: rect.y, width: rect.w, height: rect.h,
             borderRadius: 14,
-            boxShadow: '0 0 0 2.5px var(--accent), 0 0 0 5px rgba(255,255,255,0.10)',
+            boxShadow: '0 0 0 2.5px var(--accent), 0 0 0 5px rgba(var(--glassRgb),0.10)',
             pointerEvents: 'none',
             transition: 'all 0.3s cubic-bezier(0.22,1,0.36,1)',
           }}
@@ -276,23 +237,23 @@ export function Tour({ screen, onClose }: TourProps) {
           ))}
         </div>
 
-        <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 15.5, color: '#fff', marginBottom: 7, lineHeight: 1.25 }}>
+        <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 17, color: '#fff', marginBottom: 7, lineHeight: 1.25 }}>
           {current.title}
         </div>
-        <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 500, fontSize: 13.5, color: 'rgba(255,255,255,0.72)', lineHeight: 1.6 }}>
+        <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 500, fontSize: 15, color: 'rgba(255,255,255,0.88)', lineHeight: 1.55 }}>
           {current.body}
         </div>
 
         <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
           <button
             onClick={onClose}
-            style={{ flex: 1, padding: '10px', borderRadius: 12, border: '1.5px solid rgba(255,255,255,0.18)', background: 'transparent', cursor: 'pointer', fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 13.5, color: 'rgba(255,255,255,0.55)' }}
+            style={{ flex: 1, padding: '12px', borderRadius: 12, border: '1.5px solid rgba(255,255,255,0.18)', background: 'transparent', cursor: 'pointer', fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 15, color: 'rgba(255,255,255,0.85)' }}
           >
             Avslutt
           </button>
           <button
             onClick={next}
-            style={{ flex: 2, padding: '10px', borderRadius: 12, border: 'none', background: 'var(--accent)', cursor: 'pointer', fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 13.5, color: 'var(--accentInk)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}
+            style={{ flex: 2, padding: '12px', borderRadius: 12, border: 'none', background: 'var(--accent)', cursor: 'pointer', fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 15, color: 'var(--accentInk)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}
           >
             {isLast ? 'Ferdig' : 'Neste'}
             {!isLast && <Icon name="arrowRight" size={14} color="var(--accentInk)" stroke={2.3} />}

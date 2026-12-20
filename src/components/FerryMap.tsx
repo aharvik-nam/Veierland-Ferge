@@ -45,14 +45,14 @@ export function FerryMap({ open, f, note, highlight, kaier, onClose }: {
               <Icon name="clock" size={12} color="currentColor" stroke={2} />AIS-posisjon {ageText.toLowerCase()}
             </div>
           </div>
-          <button onClick={onClose} aria-label="Lukk kartet" style={{ width: 36, height: 36, flexShrink: 0, borderRadius: 99, background: 'rgba(255,255,255,0.10)', border: '1px solid rgba(255,255,255,0.14)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+          <button onClick={onClose} aria-label="Lukk kartet" style={{ width: 36, height: 36, flexShrink: 0, borderRadius: 99, background: 'rgba(var(--glassRgb),0.10)', border: '1px solid rgba(var(--glassRgb),0.14)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
             <Icon name="x" size={17} color="var(--onDeep)" stroke={2.2} />
           </button>
         </div>
 
         <TimeCells times={times} style={{ margin: '0 12px 10px' }} />
 
-        <div style={{ position: 'relative', margin: '0 12px', borderRadius: 'var(--rad)', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.10)' }}>
+        <div style={{ position: 'relative', margin: '0 12px', borderRadius: 'var(--rad)', overflow: 'hidden', border: '1px solid rgba(var(--glassRgb),0.10)' }}>
           <MapSvg pos={pos} trail={f.spor?.linje} tags={tags} highlight={highlight} kaier={kaier} vessels={visible} />
           <VesselToggle on={showOthers} count={visible.length} error={others.error} onToggle={() => setShowOthers(v => !v)} />
         </div>

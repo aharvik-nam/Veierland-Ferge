@@ -5,7 +5,7 @@ const config: CapacitorConfig = {
   appName: 'Veierland',
   webDir: 'dist',
   // Bakgrunn før innholdet er lastet (samme som Fjord-temaet)
-  backgroundColor: '#07313C',
+  backgroundColor: '#0B1F33',
   plugins: {
     // Lys tekst i statuslinjen; appen har mørk topp i alle tema
     SystemBars: { style: 'DARK' },

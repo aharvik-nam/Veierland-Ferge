@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { CompassMark, Icon } from '../components/Icons';
 import { NumTime, WeatherChip, Label, viaLabel } from '../components/Atoms';
 import { HumlaNotice } from '../components/HumlaNotice';
-import { CalendarSheet } from '../screens/ResultsScreen';
+import { CalendarSheet } from '../components/Kalender';
 import { stopsMap, ymd, getOsloDate, minsUntil, fmtCountdown } from '../ferryData';
 import { dagEtikett, fristStatus, kaier, reiser, sesong, type Reise } from '../ruter';
 import { rutedata, naa } from '../ruter/kilde';
@@ -29,7 +29,7 @@ function StopChips({ label, stops, selected, role, onPick }: { label: string; st
         {stops.map(s => {
           const sel = s === selected;
           return (
-            <button key={s} onClick={() => onPick(s)} aria-pressed={sel} style={{ padding: '10px 16px', borderRadius: 99, cursor: 'pointer', fontFamily: font, fontWeight: 700, fontSize: 15.5, border: sel ? `2px solid ${on}` : '1px solid rgba(255,255,255,0.16)', background: sel ? on : 'rgba(255,255,255,0.05)', color: sel ? 'var(--deep)' : 'var(--onDeep)' }}>
+            <button key={s} onClick={() => onPick(s)} aria-pressed={sel} style={{ padding: '10px 16px', borderRadius: 99, cursor: 'pointer', fontFamily: font, fontWeight: 700, fontSize: 15.5, border: sel ? `2px solid ${on}` : '1px solid rgba(var(--glassRgb),0.16)', background: sel ? on : 'rgba(var(--glassRgb),0.05)', color: sel ? 'var(--deep)' : 'var(--onDeep)' }}>
               {stopsMap[s]}
             </button>
           );
@@ -42,9 +42,9 @@ function StopChips({ label, stops, selected, role, onPick }: { label: string; st
 function Badge({ children, tone }: { children: React.ReactNode; tone: 'accent' | 'bad' | 'warn' | 'dim' }) {
   const styles: Record<string, React.CSSProperties> = {
     accent: { background: 'var(--accentOnDeep)', color: 'var(--deep)' },
-    bad: { background: 'color-mix(in srgb, var(--bad) 24%, transparent)', color: 'color-mix(in srgb, var(--bad) 45%, white)' },
-    warn: { background: 'color-mix(in srgb, var(--warn) 26%, transparent)', color: 'color-mix(in srgb, var(--warn) 50%, white)' },
-    dim: { background: 'rgba(255,255,255,0.08)', color: 'var(--onDeepDim)' },
+    bad: { background: 'color-mix(in srgb, var(--bad) 24%, transparent)', color: 'var(--badOnDeep)' },
+    warn: { background: 'color-mix(in srgb, var(--warn) 26%, transparent)', color: 'var(--warnOnDeep)' },
+    dim: { background: 'rgba(var(--glassRgb),0.08)', color: 'var(--onDeepDim)' },
   };
   return <span style={{ flexShrink: 0, padding: '4px 10px', borderRadius: 99, fontFamily: font, fontWeight: 700, fontSize: 13, whiteSpace: 'nowrap', ...styles[tone] }}>{children}</span>;
 }
@@ -74,17 +74,17 @@ function SearchCard({ from, to, onChooseStop, onSwap, onOpenTrip, style }: {
     if (el) el.scrollTop = row ? Math.max(0, row.offsetTop - el.offsetTop - 70) : 0;
   }, [day, from, to]);
 
-  const dayChip = (sel: boolean): React.CSSProperties => ({ padding: '8px 14px', borderRadius: 99, cursor: 'pointer', fontFamily: font, fontWeight: 700, fontSize: 13.5, whiteSpace: 'nowrap', border: sel ? '2px solid var(--onDeep)' : '1px solid rgba(255,255,255,0.14)', background: sel ? 'var(--onDeep)' : 'transparent', color: sel ? 'var(--deep)' : 'var(--onDeep)' });
+  const dayChip = (sel: boolean): React.CSSProperties => ({ padding: '8px 14px', borderRadius: 99, cursor: 'pointer', fontFamily: font, fontWeight: 700, fontSize: 13.5, whiteSpace: 'nowrap', border: sel ? '2px solid var(--onDeep)' : '1px solid rgba(var(--glassRgb),0.14)', background: sel ? 'var(--onDeep)' : 'transparent', color: sel ? 'var(--deep)' : 'var(--onDeep)' });
 
   return (
     <Card style={{ padding: '18px 18px 10px', ...style }}>
-      <div style={{ fontFamily: 'var(--num)', fontSize: 30, color: 'var(--onDeep)', lineHeight: 1, marginBottom: 14 }}>Finn avgang</div>
+      <div style={{ fontFamily: 'var(--brand)', fontSize: 30, color: 'var(--onDeep)', lineHeight: 1, marginBottom: 14 }}>Finn avgang</div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
           <StopChips label="Fra" role="from" stops={FROM_STOPS.filter(s => s === 'buss_tbg' || aktive.includes(s))} selected={from} onPick={s => onChooseStop('from', s)} />
           <StopChips label="Til" role="to" stops={TO_STOPS.filter(s => s === 'buss_tenv' || aktive.includes(s))} selected={to} onPick={s => onChooseStop('to', s)} />
         </div>
-        <button onClick={onSwap} aria-label="Bytt retning" title="Bytt retning" style={{ width: 48, height: 48, flexShrink: 0, borderRadius: 99, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.16)' }}>
+        <button onClick={onSwap} aria-label="Bytt retning" title="Bytt retning" style={{ width: 48, height: 48, flexShrink: 0, borderRadius: 99, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', background: 'rgba(var(--glassRgb),0.08)', border: '1px solid rgba(var(--glassRgb),0.16)' }}>
           <Icon name="swap" size={20} color="var(--onDeep)" stroke={2.2} />
         </button>
       </div>
@@ -99,7 +99,7 @@ function SearchCard({ from, to, onChooseStop, onSwap, onOpenTrip, style }: {
         </button>
       </div>
 
-      <div style={{ height: 1, background: 'rgba(255,255,255,0.10)', margin: '14px -18px 0' }} />
+      <div style={{ height: 1, background: 'rgba(var(--glassRgb),0.10)', margin: '14px -18px 0' }} />
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '12px 6px 6px' }}>
         <Label style={{ fontSize: 13 }}>{stopsMap[from]} → {stopsMap[to]} · {dagEtikett(day, naa())}</Label>
         <span style={{ fontFamily: font, fontSize: 13, color: 'var(--onDeepDim)' }}>{trips.length} avganger</span>
@@ -144,7 +144,7 @@ export function PassengerDashboard({ from, to, weather, conditions, onChooseStop
   const portrait = h > w;
   const notices = useAdminNotices();
   const alerts = activeAlerts(conditions?.alerts);
-  const round: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 10, borderRadius: 99, background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)', cursor: 'pointer' };
+  const round: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 10, borderRadius: 99, background: 'rgba(var(--glassRgb),0.08)', border: '1px solid rgba(var(--glassRgb),0.12)', cursor: 'pointer' };
 
   const info = (
     <Card style={{ gridArea: 'i', gap: 8, overflowY: 'auto', maxHeight: portrait ? undefined : 230 }}>
@@ -161,7 +161,7 @@ export function PassengerDashboard({ from, to, weather, conditions, onChooseStop
       <header style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
         <CompassMark size={36} color="var(--onDeep)" />
         <div>
-          <div style={{ fontFamily: 'var(--num)', fontSize: 30, lineHeight: 1, color: 'var(--onDeep)' }}>Veierland</div>
+          <div style={{ fontFamily: 'var(--brand)', fontSize: 30, lineHeight: 1, color: 'var(--onDeep)' }}>Veierland</div>
           <Label style={{ fontSize: 13 }}>{sesong(rutedata(), ymd(now)).ferge} · ferge</Label>
         </div>
         <div style={{ flex: 1 }} />

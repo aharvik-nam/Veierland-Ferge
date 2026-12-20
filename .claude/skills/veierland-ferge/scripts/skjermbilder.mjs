@@ -1,9 +1,9 @@
-// Tar skjermbilder av appen (Søk, Avganger, Rutetabell og den klassiske rutetabellen) på et valgt tidspunkt.
+// Tar skjermbilder av appen (Neste, Rutetabell og den klassiske rutetabellen) på et valgt tidspunkt.
 // Bruker det ferdige bygget i dist/, så kjør `npm run build` først.
 //
-//   node .claude/skills/veierland-ferge/scripts/skjermbilder.mjs <utmappe> [tidspunkt] [tema]
+//   node .claude/skills/veierland-ferge/scripts/skjermbilder.mjs <utmappe> [tidspunkt] [utseende]
 //   tidspunkt: f.eks. 2026-11-07T09:40 (norsk tid). Standard: nå.
-//   tema: fjord (standard), driftwood (mørk), midnattsol, lanterne
+//   utseende: mork (standard) eller lys
 //
 // All trafikk ut av maskinen blokkeres, så bildene viser rutetidene i dist/ (ikke admin-data fra Firestore).
 // Fergeposisjonen (/api/ferry) er en fast, oppdiktet posisjon mellom Tenvik og Tangen.
@@ -12,9 +12,9 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const [outDir, when, theme = 'fjord'] = process.argv.slice(2);
+const [outDir, when, theme = 'mork'] = process.argv.slice(2);
 if (!outDir) {
-  console.error('Bruk: node skjermbilder.mjs <utmappe> [tidspunkt] [tema]');
+  console.error('Bruk: node skjermbilder.mjs <utmappe> [tidspunkt] [utseende]');
   process.exit(1);
 }
 mkdirSync(outDir, { recursive: true });
@@ -39,9 +39,7 @@ const { chromium } = await loadPlaywright();
 const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }).catch(() => chromium.launch());
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, serviceWorkers: 'block', locale: 'nb-NO', timezoneId: 'Europe/Oslo' });
 await ctx.addInitScript(t => {
-  localStorage.setItem('onboarded', 'true');
-  localStorage.setItem('tourSeen', 'true');
-  localStorage.setItem('themeKey', t);
+  localStorage.setItem('utseende', t);
 }, theme);
 await ctx.route('**/*', route => {
   const url = new URL(route.request().url());
@@ -76,9 +74,9 @@ async function shot(name, fullPage = false) {
 }
 
 await page.goto(BASE);
-await shot('1-sok');
-await page.getByRole('button', { name: 'Avganger' }).last().click();
-await shot('2-avganger', true);
+await shot('1-neste', true);
+await page.getByRole('button', { name: 'Fra Veierland' }).click();
+await shot('2-neste-fra', true);
 await page.getByRole('button', { name: 'Rutetabell' }).last().click();
 await shot('3-rutetabell', true);
 await page.goto(`${BASE}/rutetabell.html`);

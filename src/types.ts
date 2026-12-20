@@ -1,7 +1,7 @@
 export type StopId = 'buss_tbg' | 'tenvik' | 'vestgarden' | 'engo' | 'tangen' | 'albykilen' | 'buss_tenv';
 
-export type ThemeKey = 'fjord' | 'driftwood' | 'midnattsol' | 'lanterne';
-export type StyleKey = 'sjokart' | 'tavle' | 'mykt';
+export type ThemeKey = 'mork' | 'lys';
+export type Utseende = 'auto' | 'lys' | 'mork';
 
 export interface Theme {
   label: string;
@@ -23,14 +23,9 @@ export interface Theme {
   bad: string;
   onStatus?: string; // tekst/ikon på good/warn/bad-flater (standard hvit)
   waves?: [string, string, string]; // bølgefarger i mørke felt (standard hvit med lav opasitet)
+  glassRgb: string; // rgb for halvgjennomsiktige felt og kanter på bakgrunnen: hvit i mørk modus, mørk i lys
+  badOnDeep: string; warnOnDeep: string; goodOnDeep: string; infoOnDeep: string; // statusfarger som tekst på bakgrunnen
   swatch: string[];
-}
-
-export interface VisualStyle {
-  label: string;
-  numeral: 'serif' | 'mono';
-  texture: boolean;
-  radius: number;
 }
 
 export interface Weather {
@@ -39,5 +34,5 @@ export interface Weather {
   code: number;
 }
 
-export type Screen = 'home' | 'results' | 'detail' | 'timetable';
+export type Screen = 'neste' | 'detail' | 'timetable';
 export type TransportMode = 'drive' | 'bus' | 'walk';

@@ -98,5 +98,5 @@ Meldinger fra admin-panelet ligger i Firestore `vf/notices`. De vises på forsid
 - [ ] `npx tsx .claude/skills/veierland-ferge/scripts/sjekk-rutetider.ts` gir «✓ Ingen feil», og tekstene den skriver ut stemmer med perioden
 - [ ] `npm test` er grønn (Rutetabell-modulen, med egne små testdata)
 - [ ] `npm run build` går gjennom, og `dist/timetable.json` har de nye tidene
-- [ ] Skjermbilder med `skjermbilder.mjs` på et tidspunkt i perioden ser riktige ut (neste avgang, Avganger og Rutetabell for alle tre dagtyper)
+- [ ] Skjermbilder med `skjermbilder.mjs` på et tidspunkt i perioden ser riktige ut (Neste til og fra Veierland, og Rutetabell for alle tre dagtyper)
 - [ ] Brukeren har fått beskjed om tider du var usikker på

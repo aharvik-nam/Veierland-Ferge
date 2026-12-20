@@ -35,7 +35,7 @@ Andreas (aharvik@gmail.com) eier appen, skriver norsk og er ikke utvikler.
 | Rutetider fra serveren til appen | `src/timetableJson.ts` (lager `/timetable.json` ved bygg), `src/remoteTimetable.ts` (henter og lagrer) |
 | Admin-panel for meldinger (Firebase-innlogging), Firestore-regler | `public/admin.html`, `firestore.rules`, `src/firestoreData.ts` |
 | Klassisk rutetabell (leser `/timetable.json`) | `public/rutetabell.html` |
-| Skjermer | `src/App.tsx` (fanelinje: Søk / Avganger / Rutetabell), `src/screens/*`, `src/components/*` |
+| Skjermer | `src/App.tsx` (fanelinje: Neste / Rutetabell, innstillinger), `src/screens/NesteScreen.tsx`, `src/screens/*`, `src/components/*`. Farger i `src/theme.ts` (mørk og lys, se ADR 0004) |
 | Fergeposisjon (Vercel-funksjon) | `api/ferry.ts` |
 | Ferga nå: status, beregnet ankomst, forsinkelse, tider i kartet, neste anløp | `src/ferga/` (rene funksjoner, tester i `ferga.test.ts`), adapter `src/ferga/kilde.ts` (`useFergaNaa`), tekster i `src/components/fergaTekst.ts` |
 | Fergekartet (trykk på «Ferga nå») | `src/components/FerryMap.tsx`, kartgrunnlag i `src/map/kart.ts` |

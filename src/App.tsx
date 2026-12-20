@@ -1,22 +1,21 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { App as CapApp } from '@capacitor/app';
 import { isNative, API_BASE } from './platform';
-import { THEMES, STYLES, themeVars } from './theme';
+import { THEMES, themeVars, velgTema } from './theme';
 import { ymd, getOsloDate, stopKind } from './ferryData';
-import { kaier, sesong, type Reise } from './ruter';
+import { kaier, type Reise } from './ruter';
 import { rutedata } from './ruter/kilde';
-import { HomeScreen } from './screens/HomeScreen';
-import { ResultsScreen } from './screens/ResultsScreen';
+import { NesteScreen, retning, type Retning } from './screens/NesteScreen';
 import { DetailScreen } from './screens/DetailScreen';
 import { TimetableScreen } from './screens/TimetableScreen';
 import { refreshTimetable } from './remoteTimetable';
-import { StopPicker } from './components/Atoms';
+import { StopPicker, CallButton } from './components/Atoms';
 import { Icon } from './components/Icons';
 import { Tour } from './components/Tour';
 import { WeatherSheet } from './components/WeatherSheet';
 import { Dashboards, useWideScreen } from './dashboard/Dashboards';
 import { yrSymbolToCode } from './dashboard/conditions';
-import type { StopId, ThemeKey, StyleKey, Weather, Screen } from './types';
+import type { StopId, Utseende, Weather, Screen } from './types';
 
 // Byggnummeret fra TestFlight/App Store (finnes bare i den installerte appen)
 function useBuildNumber(): string | null {
@@ -28,77 +27,68 @@ function useBuildNumber(): string | null {
   return build;
 }
 
-function SettingsSheet({ open, theme, style: stylePref, animate, onTheme, onStyle, onAnimate, onTour, onClose }: {
+const SG = "'Space Grotesk', sans-serif";
+
+function SettingsSheet({ open, utseende, storTekst, onUtseende, onStorTekst, onTour, onClose }: {
   open: boolean;
-  theme: ThemeKey;
-  style: StyleKey;
-  animate: boolean;
-  onTheme: (t: ThemeKey) => void;
-  onStyle: (s: StyleKey) => void;
-  onAnimate: (v: boolean) => void;
+  utseende: Utseende;
+  storTekst: boolean;
+  onUtseende: (u: Utseende) => void;
+  onStorTekst: (v: boolean) => void;
   onTour: () => void;
   onClose: () => void;
 }) {
-  const themeKeys: ThemeKey[] = ['fjord', 'driftwood', 'midnattsol', 'lanterne'];
-  const styleKeys: StyleKey[] = ['sjokart', 'tavle', 'mykt'];
-  const styleLabels: Record<StyleKey, string> = { sjokart: 'Sjøkart', tavle: 'Tavle', mykt: 'Mykt' };
   const build = useBuildNumber();
+  const valg: { key: Utseende; label: string }[] = [{ key: 'auto', label: 'Som telefonen' }, { key: 'lys', label: 'Lys' }, { key: 'mork', label: 'Mørk' }];
+  const gruppe: React.CSSProperties = { fontFamily: SG, fontWeight: 700, fontSize: 14, color: 'var(--inkDim)', margin: '20px 0 8px' };
+  const rad: React.CSSProperties = { width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '15px 16px', borderRadius: 14, border: 'none', background: 'var(--surfaceAlt)', cursor: 'pointer', textAlign: 'left' };
 
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 90, pointerEvents: open ? 'auto' : 'none' }}>
       <div onClick={onClose} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.45)', backdropFilter: 'blur(2px)', opacity: open ? 1 : 0, transition: 'opacity 0.28s ease' }} />
-      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, maxWidth: 560, margin: '0 auto', maxHeight: '90dvh', overflowY: 'auto', background: 'var(--surface)', borderTopLeftRadius: 30, borderTopRightRadius: 30, padding: '14px 20px calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 24px)', transform: open ? 'translateY(0)' : 'translateY(110%)', transition: 'transform 0.34s cubic-bezier(0.22,1,0.36,1)' }}>
-        <div style={{ width: 42, height: 5, borderRadius: 99, background: 'var(--line)', margin: '0 auto 20px' }} />
+      <div role="dialog" aria-label="Innstillinger" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, maxWidth: 560, margin: '0 auto', maxHeight: '90dvh', overflowY: 'auto', background: 'var(--surface)', color: 'var(--ink)', borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: '14px 20px calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 24px)', transform: open ? 'translateY(0)' : 'translateY(110%)', transition: 'transform 0.34s cubic-bezier(0.22,1,0.36,1)' }}>
+        <div style={{ width: 42, height: 5, borderRadius: 99, background: 'var(--line)', margin: '0 auto 14px' }} />
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ fontFamily: SG, fontWeight: 700, fontSize: 22 }}>Innstillinger</div>
+          <button onClick={onClose} aria-label="Lukk" style={{ width: 40, height: 40, borderRadius: 99, border: 'none', background: 'var(--surfaceAlt)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+            <Icon name="x" size={18} color="var(--ink)" stroke={2.2} />
+          </button>
+        </div>
 
-        <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 12.5, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--inkDim)', marginBottom: 10 }}>Fargetema</div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 20 }}>
-          {themeKeys.map(k => {
-            const th = THEMES[k];
-            const on = k === theme;
+        <div style={gruppe}>Utseende</div>
+        <div style={{ display: 'flex', padding: 4, borderRadius: 14, background: 'var(--surfaceAlt)' }}>
+          {valg.map(v => {
+            const on = v.key === utseende;
             return (
-              <button key={k} onClick={() => onTheme(k)} style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '10px 13px', borderRadius: 14, border: on ? '2px solid var(--accent)' : '1.5px solid var(--line)', background: on ? 'color-mix(in srgb, var(--accent) 8%, var(--surface))' : 'var(--surfaceAlt)', cursor: 'pointer' }}>
-                <span style={{ display: 'flex', flexShrink: 0 }}>
-                  {th.swatch.map((c, i) => (
-                    <span key={i} style={{ width: 13, height: 22, background: c, borderRadius: i === 0 ? '5px 0 0 5px' : i === th.swatch.length - 1 ? '0 5px 5px 0' : 0, border: '0.5px solid rgba(0,0,0,0.12)' }} />
-                  ))}
-                </span>
-                <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 13, color: 'var(--ink)' }}>{th.label}</span>
-              </button>
+              <button key={v.key} onClick={() => onUtseende(v.key)} aria-pressed={on} style={{ flex: 1, padding: '11px 4px', borderRadius: 11, border: 'none', cursor: 'pointer', background: on ? 'var(--surface)' : 'transparent', boxShadow: on ? '0 1px 3px rgba(0,0,0,0.14)' : 'none', fontFamily: SG, fontWeight: on ? 700 : 600, fontSize: 15, color: on ? 'var(--ink)' : 'var(--inkDim)' }}>{v.label}</button>
             );
           })}
         </div>
 
-        <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 12.5, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--inkDim)', marginBottom: 10 }}>Visuell stil</div>
-        <div style={{ display: 'flex', gap: 8, marginBottom: 20 }}>
-          {styleKeys.map(k => {
-            const on = k === stylePref;
-            return (
-              <button key={k} onClick={() => onStyle(k)} style={{ flex: 1, padding: '10px 0', borderRadius: 12, border: on ? '2px solid var(--accent)' : '1.5px solid var(--line)', background: on ? 'color-mix(in srgb, var(--accent) 8%, var(--surface))' : 'var(--surfaceAlt)', cursor: 'pointer', fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 13, color: 'var(--ink)' }}>
-                {styleLabels[k]}
-              </button>
-            );
-          })}
-        </div>
-
-        <button onClick={() => onAnimate(!animate)} style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 16px', borderRadius: 14, border: '1.5px solid var(--line)', background: 'var(--surfaceAlt)', cursor: 'pointer' }}>
-          <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 14, color: 'var(--ink)' }}>Bevegelse (bølger + ferge)</span>
-          <div style={{ width: 44, height: 26, borderRadius: 99, background: animate ? 'var(--accent)' : 'var(--line)', position: 'relative', transition: 'background 0.2s' }}>
-            <div style={{ position: 'absolute', top: 3, left: animate ? 21 : 3, width: 20, height: 20, borderRadius: 99, background: '#fff', transition: 'left 0.2s', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }} />
-          </div>
-        </button>
-
-        <button onClick={onTour} style={{ marginTop: 8, width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 16px', borderRadius: 14, border: '1.5px solid var(--line)', background: 'var(--surfaceAlt)', cursor: 'pointer' }}>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 14, color: 'var(--ink)' }}>
-            <Icon name="info" size={18} color="var(--inkDim)" stroke={2} />Vis hvordan appen fungerer
+        <div style={gruppe}>Lesbarhet</div>
+        <button onClick={() => onStorTekst(!storTekst)} role="switch" aria-checked={storTekst} style={rad}>
+          <span>
+            <span style={{ display: 'block', fontFamily: SG, fontWeight: 600, fontSize: 16, color: 'var(--ink)' }}>Stor tekst</span>
+            <span style={{ display: 'block', fontFamily: SG, fontWeight: 500, fontSize: 14, color: 'var(--inkDim)', marginTop: 2 }}>Gjør all tekst og alle knapper større</span>
           </span>
-          <Icon name="chevronRight" size={17} color="var(--inkDim)" stroke={2} />
+          <span style={{ width: 50, height: 30, borderRadius: 99, background: storTekst ? 'var(--ink)' : 'var(--line)', position: 'relative', flexShrink: 0, transition: 'background 0.2s' }}>
+            <span style={{ position: 'absolute', top: 3, left: storTekst ? 23 : 3, width: 24, height: 24, borderRadius: 99, background: '#fff', transition: 'left 0.2s', boxShadow: '0 1px 3px rgba(0,0,0,0.25)' }} />
+          </span>
         </button>
 
-        <div style={{ marginTop: 18, fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 12.5, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--inkDim)', marginBottom: 8 }}>Om appen</div>
-        <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 500, fontSize: 12.5, color: 'var(--inkDim)', lineHeight: 1.5 }}>
-          Uoffisiell app, ikke tilknyttet Jutøya AS eller Veierland Velforening. Rutetider fra veierland.org – sjekk alltid med fergen ved tvil (918 88 219). Fergeposisjon fra BarentsWatch/Kystverket, vær fra Meteorologisk institutt.
+        <div style={gruppe}>Hjelp</div>
+        <button onClick={onTour} style={rad}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontFamily: SG, fontWeight: 600, fontSize: 16, color: 'var(--ink)' }}>
+            <Icon name="info" size={19} color="var(--inkDim)" stroke={2} />Slik fungerer appen
+          </span>
+          <Icon name="chevronRight" size={18} color="var(--inkDim)" stroke={2} />
+        </button>
+        <div style={{ marginTop: 8 }}><CallButton compact /></div>
+
+        <div style={{ fontFamily: SG, fontWeight: 500, fontSize: 14, color: 'var(--inkDim)', lineHeight: 1.5, marginTop: 20 }}>
+          Uoffisiell app, ikke tilknyttet Jutøya AS eller Veierland Velforening. Rutetider fra veierland.org – sjekk med fergen ved tvil (918 88 219). Fergeposisjon fra BarentsWatch/Kystverket, vær fra Meteorologisk institutt.
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 10, fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 12.5 }}>
+        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 14, marginTop: 12, fontFamily: SG, fontWeight: 600, fontSize: 14 }}>
           <a href={`${API_BASE}/personvern.html`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink)' }}>Personvern</a>
           <a href={`${API_BASE}/support.html`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ink)' }}>Kontakt og hjelp</a>
           <span style={{ marginLeft: 'auto', color: 'var(--inkDim)', fontWeight: 500 }}>Versjon {__APP_VERSION__} {build ? `(${build})` : isNative ? '' : '(nettside)'}</span>
@@ -106,6 +96,27 @@ function SettingsSheet({ open, theme, style: stylePref, animate, onTheme, onStyl
       </div>
     </div>
   );
+}
+
+// Telefonens valg av mørk modus og redusert bevegelse
+function useMedia(query: string): boolean {
+  const [on, setOn] = useState(() => window.matchMedia?.(query).matches ?? false);
+  useEffect(() => {
+    const mq = window.matchMedia?.(query);
+    if (!mq) return;
+    const fn = () => setOn(mq.matches);
+    mq.addEventListener('change', fn);
+    return () => mq.removeEventListener('change', fn);
+  }, [query]);
+  return on;
+}
+
+function lagret<T extends string>(key: string, tillatt: readonly T[], fallback: T): T {
+  try { const v = localStorage.getItem(key); if (v && (tillatt as readonly string[]).includes(v)) return v as T; } catch { /* privat modus */ }
+  return fallback;
+}
+function lagre(key: string, v: string) {
+  try { localStorage.setItem(key, v); } catch { /* privat modus */ }
 }
 
 const STOP_IDS: StopId[] = ['buss_tbg', 'tenvik', 'vestgarden', 'albykilen', 'engo', 'tangen', 'buss_tenv'];
@@ -119,25 +130,24 @@ function savedStop(key: string, fallback: StopId): StopId {
   return stopKind[s] === 'øy' ? aktive.find(k => stopKind[k] === 'øy') ?? 'tenvik' : 'tenvik';
 }
 
-type Tab = 'home' | 'results' | 'timetable';
-const TABS: { key: Tab; label: string; icon: 'search' | 'list' | 'table' }[] = [
-  { key: 'home', label: 'Søk', icon: 'search' },
-  { key: 'results', label: 'Avganger', icon: 'list' },
+type Tab = 'neste' | 'timetable';
+const TABS: { key: Tab; label: string; icon: 'clock' | 'table' }[] = [
+  { key: 'neste', label: 'Neste', icon: 'clock' },
   { key: 'timetable', label: 'Rutetabell', icon: 'table' },
 ];
 
 // Fast navigasjonslinje nederst, alltid over innholdet
 function TabBar({ active, onSelect }: { active: Tab; onSelect: (t: Tab) => void }) {
   return (
-    <nav data-tour="tabbar" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, maxWidth: 430, margin: '0 auto', zIndex: 60, display: 'flex', padding: '6px 8px calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 6px)', background: 'color-mix(in srgb, var(--deep) 88%, transparent)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)', borderTop: '1px solid rgba(255,255,255,0.10)' }}>
+    <nav data-tour="tabbar" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, maxWidth: 430, margin: '0 auto', zIndex: 60, display: 'flex', padding: '6px 8px calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 6px)', background: 'color-mix(in srgb, var(--deep) 88%, transparent)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)', borderTop: '1px solid rgba(var(--glassRgb),0.10)' }}>
       {TABS.map(t => {
         const on = t.key === active;
         return (
           <button key={t.key} onClick={() => onSelect(t.key)} aria-current={on ? 'page' : undefined} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, padding: '6px 0 4px', background: 'transparent', border: 'none', cursor: 'pointer' }}>
-            <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 52, height: 28, borderRadius: 99, background: on ? 'color-mix(in srgb, var(--accentOnDeep) 18%, transparent)' : 'transparent', transition: 'background 0.2s' }}>
-              <Icon name={t.icon} size={20} color={on ? 'var(--accentOnDeep)' : 'var(--onDeepDim)'} stroke={on ? 2.3 : 2} />
+            <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 52, height: 28, borderRadius: 99, background: on ? 'rgba(var(--glassRgb),0.12)' : 'transparent', transition: 'background 0.2s' }}>
+              <Icon name={t.icon} size={21} color={on ? 'var(--onDeep)' : 'var(--onDeepDim)'} stroke={on ? 2.3 : 2} />
             </span>
-            <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: on ? 700 : 600, fontSize: 12.5, color: on ? 'var(--onDeep)' : 'var(--onDeepDim)' }}>{t.label}</span>
+            <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: on ? 700 : 600, fontSize: 13.5, color: on ? 'var(--onDeep)' : 'var(--onDeepDim)' }}>{t.label}</span>
           </button>
         );
       })}
@@ -146,16 +156,16 @@ function TabBar({ active, onSelect }: { active: Tab; onSelect: (t: Tab) => void 
 }
 
 export default function App() {
-  const [onboarded, setOnboarded] = useState(() => localStorage.getItem('onboarded') === 'true');
-  const [themeKey, setThemeKey] = useState<ThemeKey>(() => (localStorage.getItem('themeKey') as ThemeKey) || 'fjord');
-  const [styleKey, setStyleKey] = useState<StyleKey>(() => (localStorage.getItem('styleKey') as StyleKey) || 'sjokart');
-  const [animate, setAnimate] = useState(() => localStorage.getItem('animate') !== 'false');
+  const [utseende, setUtseende] = useState<Utseende>(() => lagret('utseende', ['auto', 'lys', 'mork'] as const, 'auto'));
+  const [storTekst, setStorTekst] = useState(() => lagret('storTekst', ['1', '0'] as const, '0') === '1');
+  const morkTelefon = useMedia('(prefers-color-scheme: dark)');
+  const animate = !useMedia('(prefers-reduced-motion: reduce)');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
   const [weatherOpen, setWeatherOpen] = useState(false);
 
-  const [screen, setScreen] = useState<Screen>('home');
-  const [prevScreen, setPrevScreen] = useState<Screen>('home');
+  const [screen, setScreen] = useState<Screen>('neste');
+  const [prevScreen, setPrevScreen] = useState<Screen>('neste');
   // Husk siste valgte strekning; Vestgården byttes ut mens den ikke anløpes
   const [from, setFrom] = useState<StopId>(() => savedStop('routeFrom', 'tenvik'));
   const [to, setTo] = useState<StopId>(() => savedStop('routeTo', kaier(rutedata(), ymd(getOsloDate())).find(k => stopKind[k] === 'øy') ?? 'tangen'));
@@ -184,7 +194,7 @@ export default function App() {
     if (weatherOpen) return setWeatherOpen(false);
     if (tourOpen) return setTourOpen(false);
     if (screen === 'detail') return setScreen(prevScreen);
-    if (screen !== 'home') return setScreen('home');
+    if (screen !== 'neste') return setScreen('neste');
     CapApp.exitApp();
   };
   useEffect(() => {
@@ -242,13 +252,28 @@ export default function App() {
     };
   }, []);
 
-  const theme = THEMES[themeKey];
-  const style = STYLES[styleKey];
-  const vars = themeVars(theme, style);
+  const themeKey = velgTema(utseende, morkTelefon);
+  const vars = themeVars(THEMES[themeKey]);
+  // Fargen på statuslinjen i nettleseren følger bakgrunnen
+  useEffect(() => {
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEMES[themeKey].deep);
+    document.documentElement.style.colorScheme = themeKey === 'lys' ? 'light' : 'dark';
+  }, [themeKey]);
+  // Stor tekst forstørrer hele appen, så alt vokser sammen og ingenting faller ut av sine felt
+  const zoom: React.CSSProperties = storTekst ? { zoom: 1.15 } : {};
 
   const swap = useCallback(() => {
     setFrom(prev => { setTo(prev); return to; });
   }, [to]);
+
+  // Velg retning: snu reisen, eller start på Tenvik og den kaia på øya som er i bruk
+  const velgRetning = useCallback((r: Retning) => {
+    const naa = retning(from, to);
+    if (naa === r) return;
+    if (naa) { swap(); return; }
+    const oy = kaier(rutedata(), ymd(getOsloDate())).find(k => stopKind[k] === 'øy') ?? 'tangen';
+    if (r === 'til') { setFrom('tenvik'); setTo(oy); } else { setFrom(oy); setTo('tenvik'); }
+  }, [from, to, swap]);
 
   const openPicker = (which: 'from' | 'to') => setPicker({ open: true, which });
 
@@ -282,11 +307,10 @@ export default function App() {
       <WeatherSheet open={weatherOpen} animate={animate} preloaded={forecast} onClose={() => setWeatherOpen(false)} />
       <SettingsSheet
         open={settingsOpen}
-        theme={themeKey} style={styleKey} animate={animate}
-        onTheme={k => { setThemeKey(k); localStorage.setItem('themeKey', k); }}
-        onStyle={s => { setStyleKey(s); localStorage.setItem('styleKey', s); }}
-        onAnimate={v => { setAnimate(v); localStorage.setItem('animate', String(v)); }}
-        onTour={() => { setSettingsOpen(false); setTourOpen(true); }}
+        utseende={utseende} storTekst={storTekst}
+        onUtseende={u => { setUtseende(u); lagre('utseende', u); }}
+        onStorTekst={v => { setStorTekst(v); lagre('storTekst', v ? '1' : '0'); }}
+        onTour={() => { setSettingsOpen(false); setScreen('neste'); setTourOpen(true); }}
         onClose={() => setSettingsOpen(false)}
       />
     </>
@@ -295,8 +319,8 @@ export default function App() {
   // Stor skjerm (iPad/PC): dashbordene for passasjerer og mannskap
   if (wide) {
     return (
-      <div style={{ ...(vars as React.CSSProperties) }}>
-        <Dashboards from={from} to={to} weather={weather} animate={animate} texture={style.texture}
+      <div style={{ ...(vars as React.CSSProperties), ...zoom }}>
+        <Dashboards from={from} to={to} weather={weather} animate={animate} texture={false}
           onChooseStop={chooseStop} onSwap={swap}
           onOpenWeather={() => setWeatherOpen(true)} onOpenSettings={() => setSettingsOpen(true)} />
         {sheets}
@@ -305,54 +329,41 @@ export default function App() {
   }
 
   return (
-    <div style={{ minHeight: '100dvh', background: 'var(--deep)', display: 'flex', justifyContent: 'center', ...(vars as React.CSSProperties) }}>
-    <div style={{ width: '100%', maxWidth: 430, minHeight: '100dvh', position: 'relative', boxShadow: '0 0 80px rgba(0,0,0,0.5)' }}>
-      {screen === 'home' && (
-        <HomeScreen
+    <div style={{ minHeight: '100dvh', background: 'var(--deep)', display: 'flex', justifyContent: 'center', ...(vars as React.CSSProperties), ...zoom }}>
+    <div style={{ width: '100%', maxWidth: 430, minHeight: '100dvh', position: 'relative', boxShadow: '0 0 80px rgba(0,0,0,0.35)' }}>
+      {screen === 'neste' && (
+        <NesteScreen
           from={from} to={to} weather={weather}
-          animate={animate} texture={style.texture}
-          onEditFrom={() => openPicker('from')} onEditTo={() => openPicker('to')} onSwap={swap}
-          onSeeAll={(date) => { setSelectedDate(date); setScreen('results'); }}
-          onOpenTrip={openTrip} tick={tick}
-          onOpenWeather={() => setWeatherOpen(true)}
-          onboarded={onboarded} onSetOnboarded={() => { setOnboarded(true); localStorage.setItem('onboarded', 'true'); }}
-          onReset={() => { setOnboarded(false); localStorage.removeItem('onboarded'); }}
-          onOpenSettings={() => setSettingsOpen(true)}
-          onPlanDate={(date) => { setSelectedDate(date); setOnboarded(true); localStorage.setItem('onboarded', 'true'); setScreen('results'); }}
-        />
-      )}
-      {screen === 'results' && (
-        <ResultsScreen
-          from={from} to={to} selectedDate={selectedDate} onSelectDate={setSelectedDate}
-          animate={animate} texture={style.texture}
-          onSwap={swap}
+          dato={selectedDate} onDato={setSelectedDate}
+          onRetning={velgRetning}
           onEditFrom={() => openPicker('from')} onEditTo={() => openPicker('to')}
-          onOpenTrip={openTrip} tick={tick}
+          onOpenTrip={openTrip}
+          onOpenWeather={() => setWeatherOpen(true)}
           onOpenSettings={() => setSettingsOpen(true)}
         />
       )}
       {screen === 'detail' && trip && (
         <DetailScreen
           trip={trip} from={from}
-          animate={animate} texture={style.texture}
+          animate={animate} texture={false}
           onBack={() => setScreen(prevScreen)} tick={tick}
         />
       )}
       {screen === 'timetable' && (
-        <TimetableScreen from={from} animate={animate} texture={style.texture} onOpenSettings={() => setSettingsOpen(true)} />
+        <TimetableScreen from={from} animate={animate} texture={false} onOpenSettings={() => setSettingsOpen(true)} />
       )}
 
       <TabBar
-        active={screen === 'detail' ? (prevScreen === 'detail' ? 'home' : prevScreen as Tab) : screen as Tab}
+        active={screen === 'detail' ? (prevScreen === 'detail' ? 'neste' : prevScreen as Tab) : screen as Tab}
         onSelect={t => {
-          // «Avganger» viser alltid dagens avganger
-          if (t === 'results') setSelectedDate(ymd(getOsloDate()));
+          // «Neste» viser alltid dagens avganger når man kommer tilbake til den
+          if (t === 'neste') setSelectedDate(ymd(getOsloDate()));
           setScreen(t);
           window.scrollTo({ top: 0 });
         }}
       />
 
-      {tourOpen && <Tour screen={!onboarded ? 'onboarding' : screen === 'results' ? 'results' : 'home'} onClose={() => setTourOpen(false)} />}
+      {tourOpen && <Tour onClose={() => setTourOpen(false)} />}
 
       {sheets}
     </div>

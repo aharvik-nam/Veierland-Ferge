@@ -1,53 +1,38 @@
-import type { Theme, ThemeKey, VisualStyle, StyleKey } from './types';
+import type { Theme, ThemeKey, Utseende } from './types';
 
+// To temaer: mørk (marineblå) og lys. «Som telefonen» velger mellom dem etter telefonens innstilling.
+// All tekst har minst 4,5:1 kontrast mot flaten den står på.
 export const THEMES: Record<ThemeKey, Theme> = {
-  fjord: {
-    label: 'Fjord', deep: '#07313C', deep2: '#0E5365',
-    onDeep: '#EAF6F2', onDeepDim: 'rgba(234,246,242,0.82)',
-    surface: '#FBF6EA', surfaceAlt: '#F0E7D2', ink: '#15302E', inkDim: '#4A5A55',
-    line: 'rgba(21,48,46,0.10)', accent: '#C9522C', accentInk: '#FFF7F2', accentOnDeep: '#FFAD8C',
-    accent2: '#4FA39A', good: '#2E8B6F', warn: '#C77A16', bad: '#B83E2A',
-    swatch: ['#07313C', '#E2613B', '#FBF6EA'],
+  mork: {
+    label: 'Mørk', deep: '#0B1F33', deep2: '#15324F',
+    onDeep: '#FFFFFF', onDeepDim: 'rgba(255,255,255,0.80)',
+    surface: '#FFFFFF', surfaceAlt: '#EEF2F6', ink: '#0B1F33', inkDim: '#4A5868',
+    line: 'rgba(11,31,51,0.12)', accent: '#F2B705', accentInk: '#0B1F33', accentOnDeep: '#FFCC33',
+    accent2: '#3FA7D6', good: '#1E8E5A', warn: '#B26B00', bad: '#C0392B',
+    glassRgb: '255,255,255', badOnDeep: '#FF9A8C', warnOnDeep: '#FFC266', goodOnDeep: '#6FDCA8', infoOnDeep: '#8FD0F0',
+    swatch: ['#0B1F33', '#F2B705', '#FFFFFF'],
   },
-  // Mørk modus: mørke flater og lys tekst overalt
-  driftwood: {
-    label: 'Driftwood ☾', deep: '#191A14', deep2: '#2B2C22',
-    onDeep: '#EEEDE2', onDeepDim: 'rgba(238,237,226,0.82)',
-    surface: '#2C2D24', surfaceAlt: '#22231C', ink: '#EEEDE2', inkDim: '#A9A894',
-    line: 'rgba(238,237,226,0.12)', accent: '#E39A86', accentInk: '#2A1814', accentOnDeep: '#E39A86',
-    accent2: '#A7B37C', good: '#8FB86C', warn: '#E2AA4E', bad: '#EE7A70', onStatus: '#1F1A15',
-    waves: ['rgba(238,237,226,0.04)', 'rgba(238,237,226,0.07)', 'rgba(238,237,226,0.10)'],
-    swatch: ['#191A14', '#E39A86', '#2C2D24'],
-  },
-  midnattsol: {
-    label: 'Midnattsol', deep: '#241B33', deep2: '#532F4E',
-    onDeep: '#F7EAF1', onDeepDim: 'rgba(247,234,241,0.82)',
-    surface: '#FDF3EC', surfaceAlt: '#F6E2D6', ink: '#2C2233', inkDim: '#5C4E5E',
-    line: 'rgba(44,34,51,0.10)', accent: '#F2784B', accentInk: '#2C1420', accentOnDeep: '#FF9E7A',
-    accent2: '#C9577E', good: '#4F9E78', warn: '#D98A2A', bad: '#B23455',
-    swatch: ['#241B33', '#F2784B', '#FDF3EC'],
-  },
-  lanterne: {
-    label: 'Lanterne', deep: '#102539', deep2: '#1C476B',
-    onDeep: '#E9F1F8', onDeepDim: 'rgba(233,241,248,0.82)',
-    surface: '#FFFFFF', surfaceAlt: '#EDF2F8', ink: '#112338', inkDim: '#4A5A6C',
-    line: 'rgba(17,35,56,0.10)', accent: '#D31E36', accentInk: '#FFF1F2', accentOnDeep: '#FFA3B0',
-    accent2: '#2E6E9E', good: '#1F8A5B', warn: '#D08612', bad: '#D31E36',
-    swatch: ['#102539', '#D31E36', '#FFFFFF'],
+  lys: {
+    label: 'Lys', deep: '#EEF2F6', deep2: '#E2E9F0',
+    onDeep: '#0B1F33', onDeepDim: 'rgba(11,31,51,0.74)',
+    surface: '#FFFFFF', surfaceAlt: '#EEF2F6', ink: '#0B1F33', inkDim: '#4A5868',
+    line: 'rgba(11,31,51,0.12)', accent: '#F2B705', accentInk: '#0B1F33', accentOnDeep: '#0B1F33',
+    accent2: '#1F78B4', good: '#1E8E5A', warn: '#9C5D00', bad: '#C0392B', onStatus: '#FFFFFF',
+    glassRgb: '11,31,51', badOnDeep: '#B3261E', warnOnDeep: '#8A5200', goodOnDeep: '#17704A', infoOnDeep: '#1A5F8F',
+    waves: ['rgba(11,31,51,0.04)', 'rgba(11,31,51,0.07)', 'rgba(11,31,51,0.10)'],
+    swatch: ['#EEF2F6', '#F2B705', '#0B1F33'],
   },
 };
 
-export const STYLES: Record<StyleKey, VisualStyle> = {
-  sjokart: { label: 'Sjøkart', numeral: 'serif', texture: true, radius: 26 },
-  tavle: { label: 'Tavle', numeral: 'mono', texture: false, radius: 13 },
-  mykt: { label: 'Mykt', numeral: 'serif', texture: false, radius: 34 },
-};
+export function velgTema(utseende: Utseende, morkTelefon: boolean): ThemeKey {
+  if (utseende === 'auto') return morkTelefon ? 'mork' : 'lys';
+  return utseende;
+}
 
+const SANS = "'Space Grotesk', system-ui, sans-serif";
 const SERIF = "'Instrument Serif', 'Times New Roman', serif";
-const MONO = "'Space Mono', ui-monospace, monospace";
 
-export function themeVars(theme: Theme, style: VisualStyle): Record<string, string> {
-  const num = style.numeral === 'mono' ? MONO : SERIF;
+export function themeVars(theme: Theme): Record<string, string> {
   return {
     '--deep': theme.deep, '--deep2': theme.deep2,
     '--onDeep': theme.onDeep, '--onDeepDim': theme.onDeepDim,
@@ -56,12 +41,14 @@ export function themeVars(theme: Theme, style: VisualStyle): Record<string, stri
     '--line': theme.line, '--accent': theme.accent, '--accentInk': theme.accentInk, '--accentOnDeep': theme.accentOnDeep,
     '--accent2': theme.accent2, '--good': theme.good, '--warn': theme.warn, '--bad': theme.bad,
     '--onStatus': theme.onStatus ?? '#fff',
+    '--glassRgb': theme.glassRgb,
+    '--badOnDeep': theme.badOnDeep, '--warnOnDeep': theme.warnOnDeep, '--goodOnDeep': theme.goodOnDeep, '--infoOnDeep': theme.infoOnDeep,
     '--wave1': theme.waves?.[0] ?? 'rgba(255,255,255,0.10)',
     '--wave2': theme.waves?.[1] ?? 'rgba(255,255,255,0.16)',
     '--wave3': theme.waves?.[2] ?? 'rgba(255,255,255,0.26)',
-    '--num': num,
-    '--rad': style.radius + 'px',
-    '--radSm': Math.max(8, style.radius - 10) + 'px',
+    '--num': SANS,
+    '--brand': SERIF,
+    '--rad': '24px',
+    '--radSm': '14px',
   };
 }
-

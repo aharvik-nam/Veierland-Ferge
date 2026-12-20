@@ -73,3 +73,17 @@ _Avoid_: ETA
 
 **Forsinkelse**:
 Minutter mellom rutetiden for en **Avgang** og når ferga faktisk går, eller tidligst kan gå.
+
+## Appen
+
+**Retning**:
+«Til Veierland» (reisen ender på en kai på øya) eller «Fra Veierland» (reisen starter der). Det første brukeren velger; kaiene velges under, og er stort sett gitt av **Kaier i bruk**.
+
+**Neste ferge**:
+Den store avgangen øverst på «Neste»: neste **Avgang** i valgt **Retning** i dag, eller en som skulle ha gått for under et kvarter siden men ikke har gått. På en annen dag er det dagens første avgang.
+
+**Utseende**:
+Mørk eller lys, eller «som telefonen». Erstatter de fire fargetemaene og tre stilene fra før.
+
+**Stor tekst**:
+Innstilling som forstørrer hele appen med 15 %, så tekst og knapper vokser sammen.

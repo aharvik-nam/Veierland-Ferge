@@ -69,7 +69,7 @@ export function DetailScreen({ trip, from: _from, animate, texture, onBack, tick
     <div style={{ minHeight: '100dvh', background: 'linear-gradient(180deg, var(--deep) 0%, var(--deep2) 55%, var(--deep) 100%)' }}>
       <DeepBand animate={animate} texture={texture} ferry waves style={{ padding: 'calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 20px) 20px 34px', borderBottomLeftRadius: 26, borderBottomRightRadius: 26 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 18, position: 'relative', zIndex: 2 }}>
-          <button onClick={onBack} style={{ width: 40, height: 40, borderRadius: 99, background: 'rgba(255,255,255,0.10)', border: '1px solid rgba(255,255,255,0.14)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+          <button onClick={onBack} style={{ width: 40, height: 40, borderRadius: 99, background: 'rgba(var(--glassRgb),0.10)', border: '1px solid rgba(var(--glassRgb),0.14)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
             <Icon name="chevronLeft" size={20} color="var(--onDeep)" stroke={2.2} />
           </button>
           <Label color="var(--onDeepDim)">{dagEtikett(trip.dato, naa())} · {trip.minutter} min overfart</Label>
@@ -88,19 +88,19 @@ export function DetailScreen({ trip, from: _from, animate, texture, onBack, tick
           </div>
         </div>
         {countdown != null && countdown >= 0 && !delay && (
-          <div style={{ position: 'relative', zIndex: 2, marginTop: 12, display: 'inline-flex', alignItems: 'center', gap: 7, padding: '6px 13px', borderRadius: 99, background: 'rgba(255,255,255,0.10)', whiteSpace: 'nowrap' }}>
+          <div style={{ position: 'relative', zIndex: 2, marginTop: 12, display: 'inline-flex', alignItems: 'center', gap: 7, padding: '6px 13px', borderRadius: 99, background: 'rgba(var(--glassRgb),0.10)', whiteSpace: 'nowrap' }}>
             <Icon name="clock" size={14} color="var(--onDeep)" stroke={2} />
             <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 12.5, color: 'var(--onDeep)' }}>Går om {fmtCountdown(countdown)}</span>
           </div>
         )}
         {delay && (
           <div style={{ position: 'relative', zIndex: 2, marginTop: 12, display: 'flex', alignItems: 'center', gap: 8, padding: '8px 13px', borderRadius: 'var(--radSm)', background: 'color-mix(in srgb, var(--warn) 22%, transparent)' }}>
-            <Icon name="alert" size={14} color="color-mix(in srgb, var(--warn) 55%, white)" stroke={2.2} style={{ flexShrink: 0 }} />
-            <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 12.5, color: 'color-mix(in srgb, var(--warn) 55%, white)', lineHeight: 1.35 }}>{delay.text}</span>
+            <Icon name="alert" size={14} color="var(--warnOnDeep)" stroke={2.2} style={{ flexShrink: 0 }} />
+            <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 12.5, color: 'var(--warnOnDeep)', lineHeight: 1.35 }}>{delay.text}</span>
           </div>
         )}
         {countdown != null && countdown < 0 && !delay && (
-          <div style={{ position: 'relative', zIndex: 2, marginTop: 12, display: 'inline-flex', alignItems: 'center', gap: 7, padding: '6px 13px', borderRadius: 99, background: 'rgba(255,255,255,0.10)', whiteSpace: 'nowrap' }}>
+          <div style={{ position: 'relative', zIndex: 2, marginTop: 12, display: 'inline-flex', alignItems: 'center', gap: 7, padding: '6px 13px', borderRadius: 99, background: 'rgba(var(--glassRgb),0.10)', whiteSpace: 'nowrap' }}>
             <Icon name="info" size={14} color="var(--onDeepDim)" stroke={2} />
             <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 12.5, color: 'var(--onDeepDim)' }}>Avgått — gikk kl. {trip.avgang}</span>
           </div>

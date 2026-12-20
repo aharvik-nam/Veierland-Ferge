@@ -18,7 +18,7 @@ export const font = "'Space Grotesk', sans-serif";
 
 export function Card({ children, style = {} }: { children: React.ReactNode; style?: React.CSSProperties }) {
   return (
-    <div style={{ minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', padding: '14px 16px', borderRadius: 'var(--rad)', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.10)', ...style }}>
+    <div style={{ minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', padding: '14px 16px', borderRadius: 'var(--rad)', background: 'rgba(var(--glassRgb),0.06)', border: '1px solid rgba(var(--glassRgb),0.10)', ...style }}>
       {children}
     </div>
   );
@@ -103,10 +103,10 @@ export function MapCard({ vesselsKey, vesselsDefault = false, showTimes = true, 
             {st ? statusTekst(st) : 'Henter posisjon …'}{moving && <span style={{ fontWeight: 600, fontSize: 13, color: 'var(--onDeepDim)' }}> · {pos!.fart!.toFixed(0)} knop</span>}
           </span>
         </div>
-        {age && <span style={{ display: 'flex', alignItems: 'center', gap: 5, flexShrink: 0, fontFamily: font, fontSize: 12.5, color: age.stale ? 'color-mix(in srgb, var(--warn) 55%, white)' : 'var(--onDeepDim)' }}><Icon name="clock" size={12} color="currentColor" stroke={2} />{age.short}</span>}
+        {age && <span style={{ display: 'flex', alignItems: 'center', gap: 5, flexShrink: 0, fontFamily: font, fontSize: 12.5, color: age.stale ? 'var(--warnOnDeep)' : 'var(--onDeepDim)' }}><Icon name="clock" size={12} color="currentColor" stroke={2} />{age.short}</span>}
       </div>
       {showTimes && <TimeCells times={times} style={{ marginBottom: 10 }} />}
-      <div style={{ position: 'relative', flex: 1, minHeight: 160, borderRadius: 'var(--radSm)', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)' }}>
+      <div style={{ position: 'relative', flex: 1, minHeight: 160, borderRadius: 'var(--radSm)', overflow: 'hidden', border: '1px solid rgba(var(--glassRgb),0.08)' }}>
         <div ref={box} style={{ position: 'absolute', inset: 0 }}>
           <MapSvg fill aspect={aspect} pos={pos} trail={f.spor?.linje} tags={new Map(times.map(c => [c.kai, c.tag]))} kaier={stops} vessels={visible} zoom={zoom} follow={follow} />
         </div>
@@ -160,7 +160,7 @@ export function PunctualityLine() {
   const p = overallPunctuality(usePunctuality());
   if (!p) return null;
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', borderRadius: 12, background: 'rgba(255,255,255,0.05)', fontFamily: font, fontSize: 12.5, color: 'var(--onDeep)' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', borderRadius: 12, background: 'rgba(var(--glassRgb),0.05)', fontFamily: font, fontSize: 12.5, color: 'var(--onDeep)' }}>
       <NumTime size={24} color="var(--onDeep)">{p.pct} %</NumTime>
       <span style={{ color: 'var(--onDeepDim)', lineHeight: 1.3 }}>av avgangene gikk innen 3 min av rutetiden siste {p.days} dager</span>
     </div>
@@ -217,7 +217,7 @@ export function useAdminNotices(): { id: string; text: string; type: string }[] 
 export function Notice({ text, tone = 'info' }: { text: string; tone?: 'info' | 'warning' }) {
   const warn = tone === 'warning';
   return (
-    <div style={{ display: 'flex', gap: 9, padding: '10px 12px', borderRadius: 12, background: warn ? 'color-mix(in srgb, var(--bad) 18%, transparent)' : 'color-mix(in srgb, var(--accentOnDeep) 14%, transparent)', color: warn ? 'color-mix(in srgb, var(--bad) 40%, white)' : 'var(--accentOnDeep)', fontFamily: font, fontWeight: 600, fontSize: 12.5, lineHeight: 1.4 }}>
+    <div style={{ display: 'flex', gap: 9, padding: '10px 12px', borderRadius: 12, background: warn ? 'color-mix(in srgb, var(--bad) 18%, transparent)' : 'color-mix(in srgb, var(--accentOnDeep) 14%, transparent)', color: warn ? 'var(--badOnDeep)' : 'var(--accentOnDeep)', fontFamily: font, fontWeight: 600, fontSize: 12.5, lineHeight: 1.4 }}>
       <Icon name={warn ? 'alert' : 'info'} size={14} color="currentColor" stroke={2.2} style={{ flexShrink: 0, marginTop: 2 }} />
       <span>{text}</span>
     </div>
