@@ -12,9 +12,9 @@ export { dagEtikett, fmtCountdown, fristTekst } from './tekst';
 
 // Feltene i en rundtur i kjørerekkefølge: hvilken kai og hvilken retning
 const FELT: [keyof FerryLoop, StopId, 'ut' | 'inn'][] = [
-  ['bussTbg', 'buss_tbg', 'ut'], ['tenvikUt', 'tenvik', 'ut'], ['vestgardenUt', 'vestgarden', 'ut'],
+  ['bussTbg', 'buss_tbg', 'ut'], ['tenvikUt', 'tenvik', 'ut'], ['vestgardenUt', 'vestgarden', 'ut'], ['albykilenUt', 'albykilen', 'ut'],
   ['tangenVia', 'tangen', 'ut'], ['engoUt', 'engo', 'ut'], ['tangenUt', 'tangen', 'ut'],
-  ['tangenInn', 'tangen', 'inn'], ['engoInn', 'engo', 'inn'], ['vestgardenInn', 'vestgarden', 'inn'],
+  ['tangenInn', 'tangen', 'inn'], ['engoInn', 'engo', 'inn'], ['vestgardenInn', 'vestgarden', 'inn'], ['albykilenInn', 'albykilen', 'inn'],
   ['tenvikInn', 'tenvik', 'inn'], ['bussTenvik', 'buss_tenv', 'inn'],
 ];
 const BUSS: StopId[] = ['buss_tbg', 'buss_tenv'];
@@ -36,11 +36,12 @@ function kortDato(s: string): string {
   const [m, d] = s.slice(-5).split('-').map(Number);
   return `${d}. ${MND[m - 1]}`;
 }
+const datoer = (p: { from: string; to: string }) => p.from === p.to ? kortDato(p.from) : `${kortDato(p.from)} – ${kortDato(p.to)}`;
 
 export function sesong(data: Rutedata, dato: string): Sesong {
   const humla = erHumla(data, dato), sommer = erSommer(data, dato);
   const periode = data.periods.find(p => iPeriode(dato, p));
-  const [navn, etikett] = periode ? [periode.name, `${periode.name} · ${kortDato(periode.from)} – ${kortDato(periode.to)}`]
+  const [navn, etikett] = periode ? [periode.name, `${periode.name} · ${datoer(periode)}`]
     : sommer ? ['Sommerruter', `Sommerruter · ${kortDato(data.summer.from)} – ${kortDato(data.summer.to)}`]
     : ['Ordinære ruter', 'Ordinære ruter'];
   return { navn, etikett, ferge: humla ? 'MF "Humla"' : 'M/F Jutøya', humla, sommer };
@@ -69,6 +70,28 @@ function tilRundtur(l: FerryLoop): Rundtur {
     rodEngo: l.rowType === 'engo',
     merknad: l.note ?? null,
   };
+}
+
+// Fergekaiene som anløpes i sesongen datoen hører til (alle dagtyper), i kjørerekkefølge ut fra Tenvik.
+// Brukes til kaivalg, kart og fergestatus, så kaier som ikke anløpes (Tangen mens Humla går til Albykilen) skjules.
+const FERGEKAIER: StopId[] = ['tenvik', 'vestgarden', 'albykilen', 'tangen', 'engo'];
+export function kaier(data: Rutedata, dato: string): StopId[] {
+  const l = loopsFor(data, dato);
+  const brukt = new Set<StopId>();
+  for (const loop of [...l.monFri, ...l.sat, ...l.sun]) for (const a of tilRundtur(loop).anlop) brukt.add(a.kai);
+  return FERGEKAIER.filter(k => brukt.has(k));
+}
+
+// Datoen rutetabellen skal vises for: datoen selv, eller neste dag som ikke har egne ruter (julaften o.l.,
+// lagt inn som perioder på én dag)
+export function tabellDato(data: Rutedata, dato: string): string {
+  let d = dato;
+  for (let i = 0; i < 14; i++) {
+    const p = data.periods.find(x => iPeriode(d, x));
+    if (!p || p.from !== p.to) return d;
+    d = leggTilDager(d, 1);
+  }
+  return dato;
 }
 
 // Rundturene på datoen (eller en annen dagtype i samme sesong, for rutetabellen)

@@ -44,6 +44,12 @@ export const ROUTE: [number, number][] = [
   [59.14777, 10.31892], [59.14765, 10.31865],
 ];
 
+// Tenvik–Albykilen (midlertidig rute i Humla-perioden 2026/27), fra AIS-sporet 15.12.2026
+export const ROUTE_ALBYKILEN: [number, number][] = [
+  [59.17436, 10.36493], [59.17419, 10.36382], [59.17306, 10.36112], [59.17127, 10.35996], [59.16916, 10.35879],
+  [59.1673, 10.35793], [59.1660, 10.3571],
+];
+
 // Navn på øyer og land (plassert for lesbarhet, ikke nøyaktig sentrum)
 export const LABELS: { name: string; lat: number; lng: number }[] = [
   { name: 'Veierland', lat: 59.1560, lng: 10.3530 },

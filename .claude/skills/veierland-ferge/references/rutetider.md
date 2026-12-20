@@ -16,7 +16,9 @@ Alle rutetider ligger i `src/data.ts` som lister av `FerryLoop`. Det er én list
 |---|---|---|
 | `monFriLoops`, `satLoops`, `sunLoops` | ordinære ruter | `mf-`, `sa-`, `su-` |
 | `summerMonFriLoops`, `summerSatLoops`, `summerSunLoops` | sommerruter (`SUMMER`, hvert år) | `smf-`, `ssa-`, `ssu-` |
-| `humlaMonFriLoops`, `humlaSatLoops`, `humlaSunLoops` | M/F Humla-perioden (`MAINTENANCE`) | `hmf-`, `hsa-`, `hsu-` |
+| `humlaMonFriLoops`, `humlaSatLoops`, `humlaSunLoops` | Humla til Tangen/Engø (`HUMLA_TANGEN`, 17.10–22.11.2026) | `hmf-`, `hsa-`, `hsu-` |
+| `albyMonFriLoops`, `albySatLoops`, `albySunLoops` | Humla bare til Albykilen (`HUMLA_ALBYKILEN`, fom. 23.11.2026) | `amf-`, `asa-`, `asu-` |
+| `HELLIGDAGER` (`julaftenLoops` o.l.) | Egne rutedager, én dato hver, gjelder foran alt annet | `jul24-`, `jul25-`, `nyt31-`, `ny01-` |
 
 En `FerryLoop` er **én rundtur med båten**: ut fra Tenvik til øya, og tilbake fra Tangen. Feltene står i den rekkefølgen båten kommer til kaiene. Appen leser dem i nettopp denne rekkefølgen (`FELT` i `src/ruter/index.ts`, som gjør hver rad om til en liste med anløp):
 
@@ -25,6 +27,7 @@ En `FerryLoop` er **én rundtur med båten**: ut fra Tenvik til øya, og tilbake
 | `bussTbg` | Bussen fra Tønsberg som passer med avgangen fra Tenvik |
 | `tenvikUt` | Avgang fra Tenvik |
 | `vestgardenUt` | Vestgården på vei ut (ordinære ruter og sommerruter) |
+| `albykilenUt`, `albykilenInn` | Albykilen (midlertidig kai, bare i Albykilen-perioden; se docs/adr/0002). Overfart Tenvik–Albykilen 10 min |
 | `tangenVia` | Tangen *før* Engø. Brukes bare med Humla, som går Tenvik–Tangen–Engø–Tangen |
 | `engoUt` | Engø på vei ut |
 | `tangenUt` | Ankomst Tangen, endestasjon på vei ut |
@@ -84,9 +87,11 @@ Meldinger fra admin-panelet ligger i Firestore `vf/notices`. De vises på forsid
 
 - `SUMMER = { from: 'mm-dd', to: 'mm-dd' }` i `src/data.ts` gjentas hvert år.
 - `MAINTENANCE = { from: 'yyyy-mm-dd', to: 'yyyy-mm-dd' }` (også i `src/data.ts`) er perioden M/F Jutøya er på verksted og M/F Humla seiler. Den gjelder foran sommer og ordinær.
-- Den samme Humla-perioden står også i `api/ferry.ts` (bytter MMSI). Sesongnavnet øverst i Rutetabell («MF "Humla" · 17. okt. – 28. feb.») lages fra datoene i rutedataene. Teksten «17. okt. – ca. 1. mars» står bare for hånd i `src/components/HumlaNotice.tsx` og `src/screens/ResultsScreen.tsx`.
+- Den samme Humla-perioden står også i `api/ferry.ts` (bytter MMSI). Sesongnavnet øverst i Rutetabell («MF "Humla" · Albykilen · 23. nov. – 15. april») lages fra periodene i rutedataene. Teksten «til ca. 15. april» står bare for hånd i `src/components/HumlaNotice.tsx`.
+- Hvilke kaier som vises i kaivalg, kart og fergestatus kommer fra `kaier()` i `src/ruter` (kaiene som har anløp i sesongen). En ny kai trenger `StopId` i `src/types.ts`, oppføringer i `src/ferryData.ts`, felt i `FerryLoop` og `FELT` (`src/ruter/index.ts`), `QUAYS` i `api/ferry-history.ts`, og eventuelt en kartlinje i `src/map/kart.ts`.
+- Egne rutedager (julaften o.l.) legges i `HELLIGDAGER` i `src/data.ts`. De blir perioder på én dag foran de andre. Rutetabellen viser da neste vanlige dag.
 - Navnet skrives `MF "Humla"` i appen, fordi det ikke er båtens offisielle navn (AIS-navnet er GO VAKKER RANDI).
-- Varselet om Humla (`HumlaNotice`) kan lukkes. Det huskes i `localStorage` (`humlaNoticeDismissed`).
+- Varselet om Humla (`HumlaNotice`) kan lukkes. Det huskes i `localStorage` (`humlaAlbyNoticeDismissed`; byttes når innholdet endres, så alle ser det igjen).
 
 ## 6. Sjekkliste før push
 

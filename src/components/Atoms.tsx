@@ -1,7 +1,7 @@
 import React from 'react';
 import { Icon, weatherProps, FerryGlyph, WaveField, ChartTexture } from './Icons';
 import { stopsMap, stopShort, stopKind, stopTravel, fmtCountdown, getOsloDate, ymd } from '../ferryData';
-import { fristTekst, fristStatus, sesong, type Reise } from '../ruter';
+import { fristTekst, fristStatus, kaier, sesong, type Reise } from '../ruter';
 import { rutedata, naa } from '../ruter/kilde';
 import type { StopId, Weather, } from '../types';
 
@@ -156,11 +156,12 @@ export function StopPicker({ open, title, selected, exclude, which, onPick, onCl
   onPick: (s: StopId) => void;
   onClose: () => void;
 }) {
-  const allStops: StopId[] = ['buss_tbg', 'tenvik', 'vestgarden', 'engo', 'tangen', 'buss_tenv'];
+  const allStops: StopId[] = ['buss_tbg', 'tenvik', 'vestgarden', 'albykilen', 'engo', 'tangen', 'buss_tenv'];
+  const aktive = kaier(rutedata(), ymd(getOsloDate()));
   // Only show the relevant bus stop based on direction
   const stops = allStops.filter(s => {
-    // Vestgården anløpes ikke mens M/F Humla seiler
-    if (s === 'vestgarden' && sesong(rutedata(), ymd(getOsloDate())).humla) return false;
+    // Bare kaier som anløpes i dag (Vestgården utgår mens Humla seiler, Tangen og Engø mens den går til Albykilen)
+    if (stopKind[s] !== 'buss' && !aktive.includes(s)) return false;
     if (which === 'from' && s === 'buss_tenv') return false;
     if (which === 'to' && s === 'buss_tbg') return false;
     return true;

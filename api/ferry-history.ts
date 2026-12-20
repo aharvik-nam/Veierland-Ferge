@@ -23,6 +23,7 @@ const QUAYS: Record<string, { lat: number; lng: number; radius: number; stopSog:
   tenvik: { lat: 59.17436, lng: 10.36493, radius: 30, stopSog: 1.5 },
   vestgarden: { lat: 59.16491, lng: 10.34331, radius: 30, stopSog: 1.5 },
   tangen: { lat: 59.15352, lng: 10.33655, radius: 30, stopSog: 1.5 },
+  albykilen: { lat: 59.1660, lng: 10.3571, radius: 30, stopSog: 1.5 }, // midlertidig kai, Humla 2026/27 (AIS 12.–19.12.2026)
   engo: { lat: 59.14765, lng: 10.31865, radius: 60, stopSog: 4.5 },
 };
 
@@ -208,7 +209,7 @@ function loopsForDate(tt: Timetable, day: string): Loop[] {
 // Planlagte avganger fra hver kai i turene. Bestillingsavganger går bare ved behov og telles ikke.
 const DEPARTURES: [string, string][] = [
   ['tenvikUt', 'tenvik'], ['vestgardenUt', 'vestgarden'], ['tangenVia', 'tangen'], ['engoUt', 'engo'],
-  ['tangenInn', 'tangen'], ['engoInn', 'engo'], ['vestgardenInn', 'vestgarden'],
+  ['tangenInn', 'tangen'], ['engoInn', 'engo'], ['vestgardenInn', 'vestgarden'], ['albykilenInn', 'albykilen'],
 ];
 
 // Forsinkelse i minutter per planlagt avgang en dag (bare avganger som kan sees i AIS)

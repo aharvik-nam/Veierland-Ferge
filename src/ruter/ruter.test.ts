@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import type { FerryLoop } from '../data';
-import { dagEtikett, forrigeAvgang, fristStatus, fristTekst, nesteAvganger, reiser, rundturer, sesong, type Rutedata } from './index';
+import { dagEtikett, forrigeAvgang, fristStatus, fristTekst, kaier, nesteAvganger, reiser, rundturer, sesong, tabellDato, type Rutedata } from './index';
+import { buildRemoteTimetable } from '../timetableJson';
 
 // Små, faste rutedata: testene skal ikke endre seg når de ekte rutetidene gjør det.
 const tom = { bussTbg: null, tenvikUt: null, vestgardenUt: null, engoUt: null, tangenUt: null, tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: null, bussTenvik: null };
@@ -108,5 +109,48 @@ describe('neste og forrige avgang', () => {
   test('forrige avgang er den siste som har gått i dag', () => {
     expect(forrigeAvgang(data, naa('2027-05-25', '10:05'), 'tenvik', 'vestgarden')?.avgang).toBe('10:00');
     expect(forrigeAvgang(data, naa('2027-05-25', '06:00'), 'tenvik', 'vestgarden')).toBeNull();
+  });
+});
+
+// Albykilen-perioden og juleruter, mot de ekte rutedataene (datoene står fast i data.ts)
+describe('Albykilen (Humla 2026/27)', () => {
+  const ekte = buildRemoteTimetable();
+
+  test('kaiene som anløpes skifter 23. nov. og når Humla er ferdig', () => {
+    expect(kaier(ekte, '2026-11-22')).toEqual(['tenvik', 'tangen', 'engo']);
+    expect(kaier(ekte, '2026-11-23')).toEqual(['tenvik', 'albykilen']);
+    expect(kaier(ekte, '2026-12-24')).toEqual(['tenvik', 'albykilen']);
+    expect(kaier(ekte, '2027-04-15')).toEqual(['tenvik', 'albykilen']);
+    expect(kaier(ekte, '2027-04-16')).toEqual(['tenvik', 'vestgarden', 'tangen', 'engo']);
+    expect(sesong(ekte, '2027-04-15').humla).toBe(true);
+    expect(sesong(ekte, '2027-04-16').humla).toBe(false);
+  });
+
+  test('hverdag: Tenvik–Albykilen tar 10 min, kveldsturene må bestilles', () => {
+    const ut = reiser(ekte, '2026-12-21', 'tenvik', 'albykilen');
+    expect(ut[0]).toMatchObject({ avgang: '06:40', ankomst: '06:50', minutter: 10 });
+    expect(ut.at(-1)).toMatchObject({ avgang: '21:45', ankomst: '21:55' });
+    expect(ut.at(-1)!.varsler[0]).toMatchObject({ type: 'bestilling', frist: { dag: 'samme', kl: '18:00' } });
+    const inn = reiser(ekte, '2026-12-21', 'albykilen', 'tenvik');
+    expect(inn.map(r => r.avgang)).toEqual(['06:10', '06:50', '07:55', '08:25', '09:25', '10:25', '11:25', '13:55', '14:55', '15:55', '16:25', '17:20', '19:10', '20:10']);
+    expect(reiser(ekte, '2026-12-21', 'tenvik', 'tangen')).toEqual([]);
+  });
+
+  test('juleruter: julaften med ekstratur, 1. juledag tre turer, 2. juledag vanlig lørdag', () => {
+    const jul = reiser(ekte, '2026-12-24', 'tenvik', 'albykilen').map(r => r.avgang);
+    expect(jul[0]).toBe('08:15');
+    expect(jul.at(-1)).toBe('16:15');
+    expect(jul).toContain('12:45');
+    expect(reiser(ekte, '2026-12-24', 'albykilen', 'tenvik').map(r => r.avgang)).toContain('14:40');
+    expect(reiser(ekte, '2026-12-25', 'tenvik', 'albykilen').map(r => r.avgang)).toEqual(['10:30', '13:00', '18:00']);
+    expect(reiser(ekte, '2026-12-26', 'tenvik', 'albykilen').map(r => r.avgang)).toEqual(reiser(ekte, '2026-12-19', 'tenvik', 'albykilen').map(r => r.avgang));
+    expect(reiser(ekte, '2026-12-31', 'albykilen', 'tenvik').at(-1)?.avgang).toBe('17:20');
+    expect(reiser(ekte, '2027-01-01', 'albykilen', 'tenvik').at(-1)?.avgang).toBe('17:10');
+    expect(sesong(ekte, '2026-12-24').etikett).toBe('Julaften · 24. des.');
+  });
+
+  test('rutetabellen hopper over dager med egne ruter', () => {
+    expect(tabellDato(ekte, '2026-12-24')).toBe('2026-12-26');
+    expect(tabellDato(ekte, '2026-12-21')).toBe('2026-12-21');
   });
 });

@@ -1,8 +1,8 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { Icon } from '../components/Icons';
 import { DeepBand, StopDot, Label, TripCard } from '../components/Atoms';
-import { parseYmd, minsUntil, ymd, getOsloDate, stopShort, NO_DAYS_EXPORT as NO_DAYS, NO_MONTHS_EXPORT } from '../ferryData';
-import { reiser, tidTilMin, sesong, type Reise } from '../ruter';
+import { parseYmd, minsUntil, ymd, getOsloDate, stopShort, stopsMap, stopKind, NO_DAYS_EXPORT as NO_DAYS, NO_MONTHS_EXPORT } from '../ferryData';
+import { kaier, reiser, sesong, tidTilMin, type Reise } from '../ruter';
 import { rutedata } from '../ruter/kilde';
 import { HumlaNotice } from '../components/HumlaNotice';
 import type { StopId, } from '../types';
@@ -172,6 +172,11 @@ export function ResultsScreen({ from, to, selectedDate, onSelectDate, animate, t
     }
   }, [selectedDate, from, to]);
 
+  // En kai som ikke anløpes på valgt dag (Vestgården og Tangen mens Humla seiler, Albykilen ellers)
+  const aktive = kaier(rutedata(), ymd(selDate));
+  const stengt = [from, to].find(s => stopKind[s] !== 'buss' && !aktive.includes(s)) ?? null;
+  const erstatning = stengt ? aktive.find(k => stopKind[k] === stopKind[stengt] && k !== from && k !== to) ?? null : null;
+
   return (
     <div style={{ height: '100dvh', display: 'flex', flexDirection: 'column', background: 'linear-gradient(180deg, var(--deep) 0%, var(--deep2) 55%, var(--deep) 100%)', overflow: 'hidden' }}>
       {/* sticky header */}
@@ -214,12 +219,12 @@ export function ResultsScreen({ from, to, selectedDate, onSelectDate, animate, t
       {/* scrollable trip list */}
       <div data-tour="trip-list" ref={listRef} style={{ flex: 1, overflowY: 'auto', padding: '12px 18px calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 96px)', display: 'flex', flexDirection: 'column', gap: 12 }}>
 
-        {sesong(rutedata(), ymd(selDate)).humla && (from === 'vestgarden' || to === 'vestgarden') ? (
+        {stengt ? (
           <div style={{ marginTop: 30, padding: 36, borderRadius: 'var(--rad)', background: 'var(--surface)', border: '1px dashed color-mix(in srgb, var(--bad) 40%, transparent)', textAlign: 'center' }}>
             <Icon name="alert" size={32} color="var(--bad)" />
             <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 14, color: 'var(--bad)', marginTop: 12 }}>Midlertidig stengt</div>
             <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 500, fontSize: 12.5, color: 'var(--inkDim)', marginTop: 6, lineHeight: 1.45 }}>
-              Vestgården utgår mens MF "Humla" seiler (17. okt. 2026 – ca. 1. mars 2027). Bruk Tangen.
+              {stopsMap[stengt]} anløpes ikke denne dagen.{erstatning ? ` Bruk ${stopsMap[erstatning]}.` : ''}
             </div>
           </div>
         ) : trips.length === 0 ? (

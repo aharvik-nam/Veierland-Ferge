@@ -7,7 +7,7 @@ import type { StopId } from './types';
 // Klokkeslett i fergekartet: når ferga gikk og når den er fremme, eller når den kom og når den går igjen.
 // Faktiske tider kommer fra AIS (dagens anløp), rutetidene fra dagens rutetabell.
 
-const QUAYS: StopId[] = ['tenvik', 'vestgarden', 'tangen', 'engo'];
+const QUAYS: StopId[] = ['tenvik', 'vestgarden', 'albykilen', 'tangen', 'engo'];
 
 // Ett anløp i en rundtur. arr og dep er like, unntatt når ferga ligger en stund (f.eks. Tangen inn/ut)
 interface Call { stop: StopId; arr: number; dep: number }

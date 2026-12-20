@@ -2,8 +2,8 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { App as CapApp } from '@capacitor/app';
 import { isNative, API_BASE } from './platform';
 import { THEMES, STYLES, themeVars } from './theme';
-import { ymd, getOsloDate } from './ferryData';
-import { sesong, type Reise } from './ruter';
+import { ymd, getOsloDate, stopKind } from './ferryData';
+import { kaier, sesong, type Reise } from './ruter';
 import { rutedata } from './ruter/kilde';
 import { HomeScreen } from './screens/HomeScreen';
 import { ResultsScreen } from './screens/ResultsScreen';
@@ -108,13 +108,15 @@ function SettingsSheet({ open, theme, style: stylePref, animate, onTheme, onStyl
   );
 }
 
-const STOP_IDS: StopId[] = ['buss_tbg', 'tenvik', 'vestgarden', 'engo', 'tangen', 'buss_tenv'];
+const STOP_IDS: StopId[] = ['buss_tbg', 'tenvik', 'vestgarden', 'albykilen', 'engo', 'tangen', 'buss_tenv'];
 function savedStop(key: string, fallback: StopId): StopId {
   let v: string | null = null;
   try { v = localStorage.getItem(key); } catch { /* privat modus */ }
   if (!v || !STOP_IDS.includes(v as StopId)) return fallback;
-  if (v === 'vestgarden' && sesong(rutedata(), ymd(getOsloDate())).humla) return 'tangen';
-  return v as StopId;
+  // En kai som ikke anløpes nå byttes med den som gjør det: øy for øy, ellers Tenvik
+  const s = v as StopId, aktive = kaier(rutedata(), ymd(getOsloDate()));
+  if (stopKind[s] === 'buss' || aktive.includes(s)) return s;
+  return stopKind[s] === 'øy' ? aktive.find(k => stopKind[k] === 'øy') ?? 'tenvik' : 'tenvik';
 }
 
 type Tab = 'home' | 'results' | 'timetable';
@@ -156,7 +158,7 @@ export default function App() {
   const [prevScreen, setPrevScreen] = useState<Screen>('home');
   // Husk siste valgte strekning; Vestgården byttes ut mens den ikke anløpes
   const [from, setFrom] = useState<StopId>(() => savedStop('routeFrom', 'tenvik'));
-  const [to, setTo] = useState<StopId>(() => savedStop('routeTo', 'tangen'));
+  const [to, setTo] = useState<StopId>(() => savedStop('routeTo', kaier(rutedata(), ymd(getOsloDate())).find(k => stopKind[k] === 'øy') ?? 'tangen'));
   useEffect(() => {
     try { localStorage.setItem('routeFrom', from); localStorage.setItem('routeTo', to); } catch { /* privat modus */ }
   }, [from, to]);

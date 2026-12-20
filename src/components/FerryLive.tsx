@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Label } from './Atoms';
 import { Icon } from './Icons';
 import { stopCoords, stopsMap, stopKind, haversineKm, getOsloDate, minsUntil, fmtCountdown, AT_QUAY_KM, ymd } from '../ferryData';
-import { sesong, type Reise } from '../ruter';
+import { kaier, sesong, type Reise } from '../ruter';
 import { rutedata } from '../ruter/kilde';
 import type { StopId, } from '../types';
 import { API_BASE } from '../platform';
@@ -159,9 +159,10 @@ export function FerryLive({ dep, showNote = true }: { dep?: Reise | null; showNo
   const [mapOpen, setMapOpen] = useState(false);
   if (!pos) return null;
 
-  const humla = sesong(rutedata(), ymd(getOsloDate())).humla;
-  const stops: StopId[] = humla ? ['tenvik', 'tangen', 'engo'] : ['tenvik', 'vestgarden', 'tangen', 'engo'];
-  const line: StopId[] = humla ? ['tenvik', 'tangen', 'engo'] : ['tenvik', 'vestgarden', 'tangen', 'engo'];
+  const idag = ymd(getOsloDate());
+  const humla = sesong(rutedata(), idag).humla;
+  const stops: StopId[] = kaier(rutedata(), idag);
+  const line = stops;
   const status = ferryStatus(pos, stops, humla);
   const age = ageLabel(pos.time);
   const moving = pos.sog != null && pos.sog >= 1.5;
@@ -196,7 +197,7 @@ export function FerryLive({ dep, showNote = true }: { dep?: Reise | null; showNo
         </div>
       )}
     </button>
-    <FerryMap open={mapOpen} pos={pos} title={status.text} target={status.target} ageText={age.short} note={note?.text ?? null} highlight={note?.stop ?? null} humla={humla} onClose={() => setMapOpen(false)} />
+    <FerryMap open={mapOpen} pos={pos} title={status.text} target={status.target} ageText={age.short} note={note?.text ?? null} highlight={note?.stop ?? null} kaier={stops} onClose={() => setMapOpen(false)} />
     </>
   );
 }

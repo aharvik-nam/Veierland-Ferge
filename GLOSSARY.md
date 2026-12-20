@@ -26,7 +26,18 @@ Den rutetabellen som gjelder på en dato: ordinær rute, sommerrute eller en dat
 Hvilken av ukens rutetabeller innenfor en **Sesong** som gjelder: mandag–fredag, lørdag eller søndag.
 
 **Humla-perioden**:
-Perioden da M/F Jutøya er på verksted og erstatningsferga M/F Humla kjører en egen **Sesong** uten Vestgården.
+Perioden da M/F Jutøya er på verksted og erstatningsferga M/F Humla kjører egne **Sesonger** uten Vestgården: først Tenvik–Tangen–(Engø), så bare Tenvik–**Albykilen**.
+
+**Albykilen**:
+Midlertidig anløpssted på Veierland i **Humla-perioden** 2026/27 (fom. 23. nov. 2026 til M/F Jutøya er tilbake). Brukes i stedet for Tangen, Engø og Vestgården.
+_Avoid_: Alby, X, midlertidig kai
+
+**Kaier i bruk**:
+Fergekaiene som har **Anløp** i **Sesongen** en dato hører til. Kaivalg, kart og fergestatus viser bare disse.
+
+**Egen rutedag**:
+En enkelt dato med egne ruter (julaften, 1. juledag o.l.), lagt inn som en **Sesong** på én dag. Rutetabellen viser neste vanlige dag i stedet.
+_Avoid_: helligdag (ikke alle helligdager har egne ruter)
 
 **Bestillingsavgang**:
 En **Avgang** som bare kjøres hvis noen har bestilt den innen **Fristen**. Vises i rødt.

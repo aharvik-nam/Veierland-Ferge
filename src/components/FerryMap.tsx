@@ -9,7 +9,7 @@ import type { StopId } from '../types';
 // Kart over fergeområdet i appens farger, med ferga der AIS sier den er.
 // Kartet er nord opp og i meter, så 1 enhet i SVG-en er 1 meter.
 
-export function FerryMap({ open, pos, title, target, ageText, note, highlight, humla, onClose }: {
+export function FerryMap({ open, pos, title, target, ageText, note, highlight, kaier, onClose }: {
   open: boolean;
   pos: MapPos;
   title: string;
@@ -18,7 +18,7 @@ export function FerryMap({ open, pos, title, target, ageText, note, highlight, h
   ageText: string;
   note: string | null;
   highlight: StopId | null;
-  humla: boolean;
+  kaier: StopId[];
   onClose: () => void;
 }) {
   const track = useLiveTrack(open);
@@ -54,7 +54,7 @@ export function FerryMap({ open, pos, title, target, ageText, note, highlight, h
         <TimeCells times={times} style={{ margin: '0 12px 10px' }} />
 
         <div style={{ position: 'relative', margin: '0 12px', borderRadius: 'var(--rad)', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.10)' }}>
-          <MapSvg pos={pos} trail={track?.trail} tags={tags} highlight={highlight} humla={humla} vessels={visible} />
+          <MapSvg pos={pos} trail={track?.trail} tags={tags} highlight={highlight} kaier={kaier} vessels={visible} />
           <VesselToggle on={showOthers} count={visible.length} error={others.error} onToggle={() => setShowOthers(v => !v)} />
         </div>
 

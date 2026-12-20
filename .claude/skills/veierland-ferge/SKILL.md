@@ -27,8 +27,8 @@ Andreas (aharvik@gmail.com) eier appen, skriver norsk og er ikke utvikler.
 
 | Hva | Hvor |
 |---|---|
-| Alle rutetider (ordinær, sommer, Humla) | `src/data.ts` |
-| Sesongdatoer (`SUMMER`, `MAINTENANCE` = Humla, `ENGO_SEASON`) | `src/data.ts` |
+| Alle rutetider (ordinær, sommer, Humla, Albykilen, juleruter) | `src/data.ts` |
+| Sesongdatoer (`SUMMER`, `MAINTENANCE` = Humla, `HUMLA_TANGEN`/`HUMLA_ALBYKILEN`, `HELLIGDAGER`, `ENGO_SEASON`) | `src/data.ts` |
 | Rutetabell-modulen: sesong, rundturer, reiser, neste/forrige avgang, Frist (rene funksjoner, tester i `ruter.test.ts`) | `src/ruter/` (`index.ts` er interfacet, `kilde.ts` gir rutedata og «nå» fra appen) |
 | Begreper (Rundtur, Anløp, Reise, Frist …) og arkitekturbeslutninger | `GLOSSARY.md`, `docs/adr/` |
 | Kaier, koordinater, reisetid med bil/til fots, klokke (`getOsloDate`) | `src/ferryData.ts` |
@@ -84,7 +84,7 @@ Les `references/rutetider.md` først. Der står hva hvert felt betyr, hvordan en
 
 ## Oppgave: endre sesong eller Humla-perioden
 
-Humla-perioden står med dato i to filer: `MAINTENANCE` i `src/data.ts` og `HUMLA_FROM`/`HUMLA_TO` i `api/ferry.ts`. `public/rutetabell.html` og sesongnavnet i appen leser den fra rutedataene. Teksten med datoene står for hånd på to steder til: `src/components/HumlaNotice.tsx` og `src/screens/ResultsScreen.tsx`. Kontrollskriptet sjekker at de to datoene er like, og skriver ut tekstene så du kan se over dem.
+Humla-perioden står med dato i to filer: `MAINTENANCE` i `src/data.ts` og `HUMLA_FROM`/`HUMLA_TO` i `api/ferry.ts`. `public/rutetabell.html` og sesongnavnet i appen leser den fra rutedataene. Teksten med sluttdatoen står for hånd i `src/components/HumlaNotice.tsx`. Delperiodene `HUMLA_TANGEN` og `HUMLA_ALBYKILEN` må henge sammen og slutte med `MAINTENANCE`. Kontrollskriptet sjekker at de to datoene er like, og skriver ut tekstene så du kan se over dem.
 
 Når Humla-perioden er slutt, går appen og den klassiske rutetabellen automatisk tilbake til ordinære ruter og sommerruter, og AIS-funksjonen viser M/F Jutøya igjen.
 

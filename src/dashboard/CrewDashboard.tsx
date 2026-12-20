@@ -3,7 +3,7 @@ import { Icon, weatherProps, type IconName } from '../components/Icons';
 import { NumTime, Label } from '../components/Atoms';
 import { useFerryPosition, ferryStatus } from '../components/FerryLive';
 import { stopsMap, fmtCountdown, ymd } from '../ferryData';
-import { sesong } from '../ruter';
+import { kaier, sesong } from '../ruter';
 import { rutedata } from '../ruter/kilde';
 import { upcomingCalls, hhmm } from '../mapTimes';
 import { compass, osloHm, sunTimes, yrSymbolToCode, type Conditions } from './conditions';
@@ -50,7 +50,7 @@ function NextCalls({ count, style }: { count: number; style?: React.CSSPropertie
   const now = useNow();
   const nowMin = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
   const humla = sesong(rutedata(), ymd(now)).humla;
-  const stops: StopId[] = humla ? ['tenvik', 'tangen', 'engo'] : ['tenvik', 'vestgarden', 'tangen', 'engo'];
+  const stops: StopId[] = kaier(rutedata(), ymd(now));
   const status = pos ? ferryStatus(pos, stops, humla) : null;
   const calls = upcomingCalls(pos, status?.target ?? null, count);
 

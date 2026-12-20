@@ -6,6 +6,8 @@ export interface FerryLoop {
    tangenVia?: string | null; // Tangen før Engø (M/F Humla: Tenvik–Tangen–Engø–Tangen)
    engoUt: string | null;
    tangenUt: string | null;
+   albykilenUt?: string | null;  // Albykilen (midlertidig kai, Humla-perioden 2026/27)
+   albykilenInn?: string | null;
    tangenInn: string | null;
    engoInn: string | null;
    vestgardenInn: string | null;
@@ -108,7 +110,7 @@ export const summerSunLoops: FerryLoop[] = [
   { id: "ssu-9", bussTbg: "20:30", tenvikUt: "21:30", vestgardenUt: "21:40", engoUt: null, tangenUt: null, tangenInn: null, engoInn: null, vestgardenInn: "21:40", tenvikInn: "21:50", bussTenvik: null, rowType: "booking", deadline: "20:00", note: "Siste tur — må bestilles innen kl. 20:00 på avreisedagen." }
 ];
 
-// ── M/F HUMLA: erstatningsferge fom. 17. okt. 2026 til ca. 1. mars 2027 ──
+// ── M/F HUMLA: erstatningsferge fom. 17. okt. 2026. Disse Tangen-tidene gjaldt tom. 22. nov. 2026 ──
 // Kun Tenvik–Tangen–(Engø)–Tangen. Vestgården utgår. Kun passasjerer og håndbagasje.
 // Røde Engø-avganger (lør/søn) må forhåndsbestilles. Disse tidene gjelder fra 24.10.2026 (veierland.org/jutoya),
 // med bestillingsavgangene (rowType "booking") som står øverst på siden. 17.–23.10 gikk ferga etter de
@@ -159,15 +161,114 @@ export const humlaSunLoops: FerryLoop[] = [
   { id: "hsu-10", bussTbg: null, tenvikUt: "21:30", vestgardenUt: null, tangenVia: null, engoUt: null, tangenUt: "21:50", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: null, bussTenvik: null, rowType: "booking", deadline: "18:00", note: "Siste avgang. Må forhåndsbestilles innen kl. 18:00 samme dag. Ring fergen: 918 88 219." }
 ];
 
+// ── M/F HUMLA, KUN TENVIK–ALBYKILEN: fom. 23. nov. 2026 til M/F Jutøya er tilbake (ca. 15. april 2027) ──
+// Humla anløper bare Albykilen på Veierland (midlertidig kai, mer skjermet). Tangen, Engø og Vestgården utgår.
+// Kilde: veierland.org/jutoya. Raden «Buss fra Tenvik» på hverdager var skjult på kilden; bussene er tatt fra
+// Humla-tabellen over (første buss etter ankomst). Overfarten tar 10 min hver vei.
+export const albyMonFriLoops: FerryLoop[] = [
+  { id: "amf-0", bussTbg: null, tenvikUt: null, vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: null, albykilenInn: "06:10", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "06:20", bussTenvik: "06:43" },
+  { id: "amf-1", bussTbg: null, tenvikUt: "06:40", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "06:50", albykilenInn: "06:50", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "07:00", bussTenvik: "07:08" },
+  { id: "amf-2", bussTbg: "07:10", tenvikUt: "07:45", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "07:55", albykilenInn: "07:55", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "08:05", bussTenvik: "08:13" },
+  { id: "amf-3", bussTbg: "07:45", tenvikUt: "08:15", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "08:25", albykilenInn: "08:25", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "08:35", bussTenvik: "09:13" },
+  { id: "amf-4", bussTbg: "08:45", tenvikUt: "09:15", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "09:25", albykilenInn: "09:25", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "09:35", bussTenvik: "10:13" },
+  { id: "amf-5", bussTbg: "09:45", tenvikUt: "10:15", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "10:25", albykilenInn: "10:25", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "10:35", bussTenvik: "11:13" },
+  { id: "amf-6", bussTbg: "10:45", tenvikUt: "11:15", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "11:25", albykilenInn: "11:25", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "11:35", bussTenvik: "12:13" },
+  { id: "amf-7", bussTbg: "13:15", tenvikUt: "13:45", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "13:55", albykilenInn: "13:55", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "14:05", bussTenvik: "14:43" },
+  { id: "amf-8", bussTbg: "14:15", tenvikUt: "14:45", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "14:55", albykilenInn: "14:55", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "15:05", bussTenvik: "15:43" },
+  { id: "amf-9", bussTbg: "15:15", tenvikUt: "15:45", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "15:55", albykilenInn: "15:55", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "16:05", bussTenvik: "16:13" },
+  { id: "amf-10", bussTbg: "15:45", tenvikUt: "16:15", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "16:25", albykilenInn: "16:25", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "16:35", bussTenvik: "17:13" },
+  { id: "amf-11", bussTbg: "16:45", tenvikUt: "17:10", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "17:20", albykilenInn: "17:20", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "17:30", bussTenvik: "17:58" },
+  { id: "amf-12", bussTbg: "18:30", tenvikUt: "19:00", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "19:10", albykilenInn: "19:10", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "19:20", bussTenvik: "19:58" },
+  { id: "amf-13", bussTbg: "19:30", tenvikUt: "20:00", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "20:10", albykilenInn: null, tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: null, bussTenvik: null },
+  { id: "amf-14", bussTbg: null, tenvikUt: null, vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: null, albykilenInn: "20:10", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "20:20", bussTenvik: "20:58", rowType: "booking", deadline: "18:00", note: "Må forhåndsbestilles innen kl. 18:00 samme dag. Ring fergen: 918 88 219." },
+  { id: "amf-15", bussTbg: null, tenvikUt: "21:45", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "21:55", albykilenInn: null, tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: null, bussTenvik: null, rowType: "booking", deadline: "18:00", note: "Siste avgang. Må forhåndsbestilles innen kl. 18:00 samme dag. Ring fergen: 918 88 219." }
+];
+
+export const albySatLoops: FerryLoop[] = [
+  { id: "asa-0", bussTbg: null, tenvikUt: "08:30", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "08:40", albykilenInn: "08:40", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "08:50", bussTenvik: "08:58" },
+  { id: "asa-1", bussTbg: "08:30", tenvikUt: "09:00", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "09:10", albykilenInn: "09:10", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "09:20", bussTenvik: "09:58" },
+  { id: "asa-2", bussTbg: "09:30", tenvikUt: "10:00", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "10:10", albykilenInn: "10:10", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "10:20", bussTenvik: "10:58" },
+  { id: "asa-3", bussTbg: "10:30", tenvikUt: "11:00", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "11:10", albykilenInn: "11:10", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "11:20", bussTenvik: "11:58" },
+  { id: "asa-4", bussTbg: "11:30", tenvikUt: "12:00", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "12:10", albykilenInn: "12:10", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "12:20", bussTenvik: "12:58" },
+  { id: "asa-5", bussTbg: "12:30", tenvikUt: "13:00", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "13:10", albykilenInn: "13:10", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "13:20", bussTenvik: "13:58" },
+  { id: "asa-6", bussTbg: "14:30", tenvikUt: "15:00", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "15:10", albykilenInn: "15:10", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "15:20", bussTenvik: "15:58" },
+  { id: "asa-7", bussTbg: "16:30", tenvikUt: "17:00", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "17:10", albykilenInn: "17:10", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "17:20", bussTenvik: "17:58" },
+  { id: "asa-8", bussTbg: "17:30", tenvikUt: "18:15", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "18:25", albykilenInn: "18:25", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "18:35", bussTenvik: "18:58" }
+];
+
+export const albySunLoops: FerryLoop[] = [
+  { id: "asu-1", bussTbg: null, tenvikUt: "10:30", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "10:40", albykilenInn: "10:40", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "10:50", bussTenvik: null },
+  { id: "asu-2", bussTbg: null, tenvikUt: "12:00", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "12:10", albykilenInn: "12:10", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "12:20", bussTenvik: "12:58" },
+  { id: "asu-3", bussTbg: "12:30", tenvikUt: "13:00", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "13:10", albykilenInn: "13:10", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "13:20", bussTenvik: null },
+  { id: "asu-4", bussTbg: null, tenvikUt: "14:00", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "14:10", albykilenInn: "14:10", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "14:20", bussTenvik: "14:58" },
+  { id: "asu-5", bussTbg: null, tenvikUt: "16:00", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "16:10", albykilenInn: "16:10", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "16:20", bussTenvik: "16:58" },
+  { id: "asu-6", bussTbg: "16:30", tenvikUt: "17:00", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "17:10", albykilenInn: "17:10", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "17:20", bussTenvik: null },
+  { id: "asu-7", bussTbg: "18:30", tenvikUt: "19:00", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "19:10", albykilenInn: "19:10", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "19:20", bussTenvik: null },
+  { id: "asu-8", bussTbg: null, tenvikUt: "20:00", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "20:10", albykilenInn: null, tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: null, bussTenvik: null },
+  { id: "asu-9", bussTbg: null, tenvikUt: null, vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: null, albykilenInn: "20:10", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "20:20", bussTenvik: null, rowType: "booking", deadline: "18:00", note: "Må forhåndsbestilles innen kl. 18:00 samme dag. Ring fergen: 918 88 219." },
+  { id: "asu-10", bussTbg: null, tenvikUt: "21:30", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "21:40", albykilenInn: null, tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: null, bussTenvik: null, rowType: "booking", deadline: "18:00", note: "Siste avgang. Må forhåndsbestilles innen kl. 18:00 samme dag. Ring fergen: 918 88 219." }
+];
+
+// Juleruter 2026/27 (én dag hver; 2. juledag er vanlig lørdag). Hverdags-/søndagsruter avkortet som oppgitt,
+// og bestillingsturene om kvelden går ikke.
+export const julaftenLoops: FerryLoop[] = [
+  { id: "jul24-3", bussTbg: "07:45", tenvikUt: "08:15", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "08:25", albykilenInn: "08:25", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "08:35", bussTenvik: "09:13" },
+  { id: "jul24-4", bussTbg: "08:45", tenvikUt: "09:15", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "09:25", albykilenInn: "09:25", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "09:35", bussTenvik: "10:13" },
+  { id: "jul24-5", bussTbg: "09:45", tenvikUt: "10:15", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "10:25", albykilenInn: "10:25", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "10:35", bussTenvik: "11:13" },
+  { id: "jul24-6", bussTbg: "10:45", tenvikUt: "11:15", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "11:25", albykilenInn: "11:25", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "11:35", bussTenvik: "12:13" },
+  { id: "jul24-x", bussTbg: null, tenvikUt: "12:45", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "12:55", albykilenInn: "14:40", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "14:50", bussTenvik: null },
+  { id: "jul24-7", bussTbg: "13:15", tenvikUt: "13:45", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "13:55", albykilenInn: "13:55", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "14:05", bussTenvik: "14:43" },
+  { id: "jul24-8", bussTbg: "14:15", tenvikUt: "14:45", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "14:55", albykilenInn: "14:55", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "15:05", bussTenvik: "15:43" },
+  { id: "jul24-9", bussTbg: "15:15", tenvikUt: "15:45", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "15:55", albykilenInn: "15:55", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "16:05", bussTenvik: "16:13" },
+  { id: "jul24-10", bussTbg: "15:45", tenvikUt: "16:15", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "16:25", albykilenInn: "16:25", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "16:35", bussTenvik: "17:13" }
+];
+
+export const forsteJuledagLoops: FerryLoop[] = [
+  { id: "jul25-1", bussTbg: null, tenvikUt: "10:30", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "10:40", albykilenInn: "10:40", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "10:50", bussTenvik: null },
+  { id: "jul25-2", bussTbg: null, tenvikUt: "13:00", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "13:10", albykilenInn: "13:10", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "13:20", bussTenvik: null },
+  { id: "jul25-3", bussTbg: null, tenvikUt: "18:00", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "18:10", albykilenInn: "18:10", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "18:20", bussTenvik: null }
+];
+
+export const nyttarsaftenLoops: FerryLoop[] = [
+  { id: "nyt31-2", bussTbg: "07:10", tenvikUt: "07:45", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "07:55", albykilenInn: "07:55", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "08:05", bussTenvik: "08:13" },
+  { id: "nyt31-3", bussTbg: "07:45", tenvikUt: "08:15", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "08:25", albykilenInn: "08:25", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "08:35", bussTenvik: "09:13" },
+  { id: "nyt31-4", bussTbg: "08:45", tenvikUt: "09:15", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "09:25", albykilenInn: "09:25", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "09:35", bussTenvik: "10:13" },
+  { id: "nyt31-5", bussTbg: "09:45", tenvikUt: "10:15", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "10:25", albykilenInn: "10:25", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "10:35", bussTenvik: "11:13" },
+  { id: "nyt31-6", bussTbg: "10:45", tenvikUt: "11:15", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "11:25", albykilenInn: "11:25", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "11:35", bussTenvik: "12:13" },
+  { id: "nyt31-7", bussTbg: "13:15", tenvikUt: "13:45", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "13:55", albykilenInn: "13:55", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "14:05", bussTenvik: "14:43" },
+  { id: "nyt31-8", bussTbg: "14:15", tenvikUt: "14:45", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "14:55", albykilenInn: "14:55", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "15:05", bussTenvik: "15:43" },
+  { id: "nyt31-9", bussTbg: "15:15", tenvikUt: "15:45", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "15:55", albykilenInn: "15:55", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "16:05", bussTenvik: "16:13" },
+  { id: "nyt31-10", bussTbg: "15:45", tenvikUt: "16:15", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "16:25", albykilenInn: "16:25", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "16:35", bussTenvik: "17:13" },
+  { id: "nyt31-11", bussTbg: "16:45", tenvikUt: "17:10", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "17:20", albykilenInn: "17:20", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "17:30", bussTenvik: "17:58" }
+];
+
+export const forsteNyttarsdagLoops: FerryLoop[] = [
+  { id: "ny01-1", bussTbg: null, tenvikUt: "10:30", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "10:40", albykilenInn: "10:40", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "10:50", bussTenvik: null },
+  { id: "ny01-2", bussTbg: null, tenvikUt: "12:00", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "12:10", albykilenInn: "12:10", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "12:20", bussTenvik: "12:58" },
+  { id: "ny01-3", bussTbg: "12:30", tenvikUt: "13:00", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "13:10", albykilenInn: "13:10", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "13:20", bussTenvik: null },
+  { id: "ny01-4", bussTbg: null, tenvikUt: "14:00", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "14:10", albykilenInn: "14:10", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "14:20", bussTenvik: "14:58" },
+  { id: "ny01-5", bussTbg: null, tenvikUt: "16:00", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "16:10", albykilenInn: "16:10", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "16:20", bussTenvik: "16:58" },
+  { id: "ny01-6", bussTbg: "16:30", tenvikUt: "17:00", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "17:10", albykilenInn: "17:10", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "17:20", bussTenvik: null }
+];
+
 // Datoen gjeldende rutetider trådte i kraft. Punktligheten i appen regnes bare fra denne datoen,
 // så oppdater den hver gang tidene i tabellene over endres.
 // Sommerruter gjelder fom. 22. juni tom. 16. august (mm-dd, hvert år).
 export const SUMMER = { from: '06-22', to: '08-16' };
-// M/F Jutøya på verksted: M/F Humla seiler fom. 17. okt. 2026 til ca. 1. mars 2027.
-// Kun Tenvik–Tangen–(Engø)–Tangen, Vestgården utgår.
-export const MAINTENANCE = { from: '2026-10-17', to: '2027-02-28' };
+// M/F Jutøya på verksted: M/F Humla seiler fom. 17. okt. 2026 til M/F Jutøya er tilbake (ca. 15. april 2027).
+export const MAINTENANCE = { from: '2026-10-17', to: '2027-04-15' };
+// Delperiodene: først Tenvik–Tangen–(Engø), så bare Tenvik–Albykilen
+export const HUMLA_TANGEN = { from: '2026-10-17', to: '2026-11-22' };
+export const HUMLA_ALBYKILEN = { from: '2026-11-23', to: MAINTENANCE.to };
+// Enkeltdager med egne ruter (gjelder foran alle andre perioder)
+export const HELLIGDAGER = [
+  { name: 'Julaften', date: '2026-12-24', loops: julaftenLoops },
+  { name: '1. juledag', date: '2026-12-25', loops: forsteJuledagLoops },
+  { name: 'Nyttårsaften', date: '2026-12-31', loops: nyttarsaftenLoops },
+  { name: '1. nyttårsdag', date: '2027-01-01', loops: forsteNyttarsdagLoops },
+];
 // Engø anløpes fast 1. april–28. september; ellers må Engø-anløp bestilles.
 export const ENGO_SEASON = { from: '04-01', to: '09-28' };
 
-export const TIMES_FROM = '2026-10-24';
+export const TIMES_FROM = '2026-11-23';
 

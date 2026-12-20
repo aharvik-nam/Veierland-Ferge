@@ -1,4 +1,4 @@
-export type StopId = 'buss_tbg' | 'tenvik' | 'vestgarden' | 'engo' | 'tangen' | 'buss_tenv';
+export type StopId = 'buss_tbg' | 'tenvik' | 'vestgarden' | 'engo' | 'tangen' | 'albykilen' | 'buss_tenv';
 
 export type ThemeKey = 'fjord' | 'driftwood' | 'midnattsol' | 'lanterne';
 export type StyleKey = 'sjokart' | 'tavle' | 'mykt';

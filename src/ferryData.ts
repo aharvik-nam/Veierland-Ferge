@@ -9,6 +9,7 @@ export const stopsMap: Record<StopId, string> = {
   vestgarden: "Vestgården",
   engo: "Engø",
   tangen: "Tangen",
+  albykilen: "Albykilen",
   buss_tenv: "Buss til Tønsberg",
 };
 
@@ -18,6 +19,7 @@ export const stopShort: Record<StopId, string> = {
   vestgarden: "Vestgården",
   engo: "Engø",
   tangen: "Tangen",
+  albykilen: "Albykilen",
   buss_tenv: "Tønsberg",
 };
 
@@ -27,6 +29,7 @@ export const stopKind: Record<StopId, 'buss' | 'fastland' | 'øy'> = {
   vestgarden: "øy",
   engo: "fastland",
   tangen: "øy",
+  albykilen: "øy",
   buss_tenv: "buss",
 };
 
@@ -37,11 +40,12 @@ export const stopCoords: Record<StopId, { lat: number; lng: number }> = {
   vestgarden: { lat: 59.16491, lng: 10.34331 },
   engo:       { lat: 59.14765, lng: 10.31865 },
   tangen:     { lat: 59.15352, lng: 10.33655 },
+  albykilen:  { lat: 59.1660, lng: 10.3571 },  // midlertidig kai i Humla-perioden 2026/27 (fra AIS)
   buss_tenv:  { lat: 59.2676, lng: 10.4078 },
 };
 
 // Innenfor denne avstanden (km) og nesten stille regnes ferga som ved kaia; utenfor har den gått
-export const AT_QUAY_KM: Partial<Record<StopId, number>> = { tenvik: 0.03, vestgarden: 0.03, tangen: 0.03, engo: 0.06 };
+export const AT_QUAY_KM: Partial<Record<StopId, number>> = { tenvik: 0.03, vestgarden: 0.03, tangen: 0.03, albykilen: 0.04, engo: 0.06 };
 
 export function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLng = (lng2 - lng1) * Math.PI / 180;
@@ -58,7 +62,7 @@ export function travelVisibility(stop: StopId, userLoc: { lat: number; lng: numb
   const coord = stopCoords[stop];
   const dist = haversineKm(userLoc.lat, userLoc.lng, coord.lat, coord.lng);
 
-  if (stop === 'vestgarden' || stop === 'tangen') {
+  if (stopKind[stop] === 'øy') {
     // Car-free island: only walk, only if within 10 km
     return { showCar: false, showWalk: dist < 10 };
   }
@@ -75,6 +79,7 @@ export const stopTravel: Record<StopId, { drive: number; walk: number; showCar: 
   vestgarden: { drive: 15, walk: 71, showCar: false }, // bilfri øy
   engo:       { drive: 19, walk: 88, showCar: true  }, // fastland
   tangen:     { drive: 13, walk: 62, showCar: false }, // bilfri øy
+  albykilen:  { drive: 14, walk: 56, showCar: false }, // bilfri øy
   buss_tenv:  { drive: 11, walk: 54, showCar: true  },
 };
 

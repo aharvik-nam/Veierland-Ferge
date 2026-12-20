@@ -4,7 +4,7 @@ import { Icon, weatherProps } from '../components/Icons';
 import { MapSvg, TimeCells, VesselToggle, useVessels, vesselsInView } from '../components/MapView';
 import { useFerryPosition, ferryStatus, ageLabel } from '../components/FerryLive';
 import { getOsloDate, ymd } from '../ferryData';
-import { sesong } from '../ruter';
+import { kaier, sesong } from '../ruter';
 import { rutedata } from '../ruter/kilde';
 import { useLiveTrack } from '../liveDelay';
 import { mapTimes } from '../mapTimes';
@@ -71,7 +71,7 @@ export function MapCard({ vesselsKey, vesselsDefault = false, showTimes = true, 
   const pos = useFerryPosition();
   const now = getOsloDate();
   const humla = sesong(rutedata(), ymd(now)).humla;
-  const stops: StopId[] = humla ? ['tenvik', 'tangen', 'engo'] : ['tenvik', 'vestgarden', 'tangen', 'engo'];
+  const stops: StopId[] = kaier(rutedata(), ymd(now));
   const status = pos ? ferryStatus(pos, stops, humla) : null;
   const track = useLiveTrack(true);
   const times = pos ? mapTimes(track, pos, status?.target ?? null) : [];
@@ -110,7 +110,7 @@ export function MapCard({ vesselsKey, vesselsDefault = false, showTimes = true, 
       {showTimes && <TimeCells times={times} style={{ marginBottom: 10 }} />}
       <div style={{ position: 'relative', flex: 1, minHeight: 160, borderRadius: 'var(--radSm)', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)' }}>
         <div ref={box} style={{ position: 'absolute', inset: 0 }}>
-          <MapSvg fill aspect={aspect} pos={pos} trail={track?.trail} tags={new Map(times.map(c => [c.stop, c.tag]))} humla={humla} vessels={visible} zoom={zoom} follow={follow} />
+          <MapSvg fill aspect={aspect} pos={pos} trail={track?.trail} tags={new Map(times.map(c => [c.stop, c.tag]))} kaier={stops} vessels={visible} zoom={zoom} follow={follow} />
         </div>
         <VesselToggle on={showOthers} count={visible.length} error={others.error} onToggle={() => setShowOthers(v => !v)} />
         {/* Zoom-knapper nede til høyre */}

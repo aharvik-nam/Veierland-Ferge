@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { Icon } from '../components/Icons';
 import { DeepBand, Label } from '../components/Atoms';
 import { HumlaNotice } from '../components/HumlaNotice';
-import { getOsloDate, ymd } from '../ferryData';
-import { dagtype, rundturer, sesong, tidTilMin, type Dagtype, type Rundtur } from '../ruter';
+import { getOsloDate, stopKind, ymd } from '../ferryData';
+import { dagtype, kaier, rundturer, sesong, tabellDato, tidTilMin, type Dagtype, type Rundtur } from '../ruter';
 import { rutedata } from '../ruter/kilde';
 import { usePunctuality, overallPunctuality } from '../punctuality';
 import type { StopId } from '../types';
@@ -21,8 +21,22 @@ interface Col {
 // Første anløp ved kaia i den retningen (Tangen før Engø under Humla, ellers Tangen ute)
 const tid = (kai: StopId, retning: 'ut' | 'inn') => (r: Rundtur) => r.anlop.find(a => a.kai === kai && a.retning === retning)?.tid ?? null;
 
-// Kolonner per retning. Under M/F Humla går ruten Tenvik – Tangen – (Engø), ellers via Vestgården.
-function columnsFor(dir: Dir, humla: boolean): Col[] {
+// Kolonner per retning. Under M/F Humla går ruten Tenvik – Tangen – (Engø) eller bare Tenvik – Albykilen,
+// ellers via Vestgården.
+function columnsFor(dir: Dir, humla: boolean, alby: boolean): Col[] {
+  if (alby) {
+    return dir === 'til'
+      ? [
+          { label: 'Buss Tbg.', get: tid('buss_tbg', 'ut'), bus: true },
+          { label: 'Tenvik', get: tid('tenvik', 'ut') },
+          { label: 'Albykilen', get: tid('albykilen', 'ut') },
+        ]
+      : [
+          { label: 'Albykilen', get: tid('albykilen', 'inn') },
+          { label: 'Tenvik', get: tid('tenvik', 'inn') },
+          { label: 'Buss Tenv.', get: tid('buss_tenv', 'inn'), bus: true },
+        ];
+  }
   if (dir === 'til') {
     return humla
       ? [
@@ -84,14 +98,16 @@ interface TimetableScreenProps {
 
 export function TimetableScreen({ from, animate, texture, onOpenSettings }: TimetableScreenProps) {
   const now = getOsloDate();
-  const data = rutedata(), dato = ymd(now), ses = sesong(data, dato);
-  const humla = ses.humla;
+  // Tabellen viser sesongens faste ruter; på en dag med egne ruter (julaften o.l.) neste vanlige dag
+  const data = rutedata(), idag = ymd(now), dato = tabellDato(data, idag), ses = sesong(data, dato);
+  const dagNavn = dato !== idag ? sesong(data, idag).navn : null;
+  const humla = ses.humla, aktive = kaier(data, dato), alby = aktive.includes('albykilen');
   const todayKey: DayKey = ({ monfri: 'monFri', sat: 'sat', sun: 'sun' } as const)[dagtype(dato)];
-  const [dir, setDir] = useState<Dir>(from === 'tangen' || from === 'vestgarden' ? 'fra' : 'til');
+  const [dir, setDir] = useState<Dir>(stopKind[from] === 'øy' ? 'fra' : 'til');
   const [day, setDay] = useState<DayKey>(todayKey);
 
   const overall = overallPunctuality(usePunctuality());
-  const allCols = columnsFor(dir, humla);
+  const allCols = columnsFor(dir, humla, alby);
   const loops = rundturer(data, dato, ({ monFri: 'monfri', sat: 'sat', sun: 'sun' } as const satisfies Record<DayKey, Dagtype>)[day]);
   // Bare turer som faktisk går i valgt retning, og bare kolonner som har tider
   const rows = loops
@@ -173,7 +189,12 @@ export function TimetableScreen({ from, animate, texture, onOpenSettings }: Time
               </span>
             </a>
           )}
-          {humla && (
+          {dagNavn && (
+            <div style={{ padding: '0 4px', fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 12.5, color: 'var(--onDeep)', lineHeight: 1.45 }}>
+              {dagNavn}: egne ruter i dag. Se Avganger for dagens tider.
+            </div>
+          )}
+          {humla && aktive.includes('engo') && (
             <div style={{ padding: '0 4px', fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 12.5, color: 'var(--onDeepDim)', lineHeight: 1.45 }}>
               All retur til Engø går fra Tangen.
             </div>

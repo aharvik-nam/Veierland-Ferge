@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Label } from './Atoms';
 import { stopCoords, stopsMap } from '../ferryData';
-import { MAP_VIEW, toMap, LAND_PATH, ROUTE, LABELS } from '../map/kart';
+import { MAP_VIEW, toMap, LAND_PATH, ROUTE, ROUTE_ALBYKILEN, LABELS } from '../map/kart';
 import { API_BASE } from '../platform';
 import type { TimeCell } from '../mapTimes';
 import type { StopId } from '../types';
@@ -16,8 +16,9 @@ export interface Vessel {
   length: number | null; ageMin: number | null;
 }
 
-const QUAYS: StopId[] = ['tenvik', 'vestgarden', 'tangen', 'engo'];
-const routePath = ROUTE.map(([lat, lng], i) => { const p = toMap(lat, lng); return `${i ? 'L' : 'M'}${p.x.toFixed(0)} ${p.y.toFixed(0)}`; }).join('');
+const QUAYS: StopId[] = ['tenvik', 'vestgarden', 'albykilen', 'tangen', 'engo'];
+const tilSti = (r: [number, number][]) => r.map(([lat, lng], i) => { const p = toMap(lat, lng); return `${i ? 'L' : 'M'}${p.x.toFixed(0)} ${p.y.toFixed(0)}`; }).join('');
+const routePath = tilSti(ROUTE), albyPath = tilSti(ROUTE_ALBYKILEN);
 const SEA = 'color-mix(in srgb, var(--deep) 82%, #000)';
 
 // Andre båter fra AIS, hentet bare mens knappen er på
@@ -107,12 +108,12 @@ export function vesselsInView(vessels: Vessel[], aspect?: number): Vessel[] {
 
 // fill: kartet fyller boksen det står i, med boksens proporsjoner (aspect) og sentrert på ruta;
 // ellers full bredde med kartets egne proporsjoner. zoom: < 1 zoomer inn, > 1 zoomer ut.
-export function MapSvg({ pos, trail = [], tags, highlight = null, humla, vessels = [], fill = false, aspect, zoom = 1, follow = false }: {
+export function MapSvg({ pos, trail = [], tags, highlight = null, kaier, vessels = [], fill = false, aspect, zoom = 1, follow = false }: {
   pos: MapPos | null;
   trail?: [number, number][];
   tags?: Map<StopId, string>;
   highlight?: StopId | null;
-  humla: boolean;
+  kaier: StopId[];        // kaiene som anløpes nå (Rutetabell-modulen: kaier())
   vessels?: Vessel[];
   fill?: boolean;
   aspect?: number;
@@ -135,7 +136,7 @@ export function MapSvg({ pos, trail = [], tags, highlight = null, humla, vessels
       {LABELS.map(l => { const p = toMap(l.lat, l.lng); return (
         <text key={l.name} x={p.x} y={p.y} textAnchor="middle" fontSize={150} fontStyle="italic" fontWeight={600} fill="var(--onDeepDim)" opacity={0.75}>{l.name}</text>
       ); })}
-      <path d={routePath} fill="none" stroke="var(--onDeepDim)" strokeWidth={1.6} strokeDasharray="5 6" strokeLinecap="round" vectorEffect="non-scaling-stroke" opacity={0.8} />
+      <path d={kaier.includes('albykilen') ? albyPath : routePath} fill="none" stroke="var(--onDeepDim)" strokeWidth={1.6} strokeDasharray="5 6" strokeLinecap="round" vectorEffect="non-scaling-stroke" opacity={0.8} />
       {line.length > 1 && (
         <polyline points={line.map(p => `${p.x.toFixed(0)},${p.y.toFixed(0)}`).join(' ')} fill="none" stroke="var(--accentOnDeep)" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" opacity={0.55} />
       )}
@@ -153,9 +154,10 @@ export function MapSvg({ pos, trail = [], tags, highlight = null, humla, vessels
           </g>
         );
       })}
-      {QUAYS.map(s => {
+      {QUAYS.filter(s => kaier.includes(s) || (s === 'vestgarden' && !kaier.includes('albykilen'))).map(s => {
         const p = toMap(stopCoords[s].lat, stopCoords[s].lng);
-        const dim = humla && s === 'vestgarden'; // ingen avganger fra Vestgården mens Humla seiler
+        // Vestgården vises dempet når den ikke anløpes (ferga har pause der), men ikke ved siden av Albykilen
+        const dim = !kaier.includes(s);
         // Navn og tid står alltid til høyre for kaia. Ferga kommer inn fra vest, så da krasjer de ikke med ruta og fergepila.
         return (
           <g key={s} opacity={dim ? 0.6 : 1}>

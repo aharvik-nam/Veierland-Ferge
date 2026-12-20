@@ -4,7 +4,7 @@ import { NumTime, WeatherChip, Label, viaLabel } from '../components/Atoms';
 import { HumlaNotice } from '../components/HumlaNotice';
 import { CalendarSheet } from '../screens/ResultsScreen';
 import { stopsMap, ymd, getOsloDate, minsUntil, fmtCountdown } from '../ferryData';
-import { dagEtikett, fristStatus, reiser, sesong, type Reise } from '../ruter';
+import { dagEtikett, fristStatus, kaier, reiser, sesong, type Reise } from '../ruter';
 import { rutedata, naa } from '../ruter/kilde';
 import { useLiveTrack, liveDelay } from '../liveDelay';
 import { Card, MapCard, WeatherHours, PunctualityLine, AlertPill, Notice, activeAlerts, useAdminNotices, useNow, useWindowSize, dateLine, font } from './parts';
@@ -14,8 +14,8 @@ import type { StopId, Weather } from '../types';
 // Dashbord for passasjerer. Det viktigste er å finne avganger: velg fra, til og dag øverst, avgangene rett under.
 // Kartet, været og varslene står til siden.
 
-const FROM_STOPS: StopId[] = ['buss_tbg', 'tenvik', 'vestgarden', 'tangen', 'engo'];
-const TO_STOPS: StopId[] = ['tenvik', 'vestgarden', 'tangen', 'engo', 'buss_tenv'];
+const FROM_STOPS: StopId[] = ['buss_tbg', 'tenvik', 'vestgarden', 'albykilen', 'tangen', 'engo'];
+const TO_STOPS: StopId[] = ['tenvik', 'vestgarden', 'albykilen', 'tangen', 'engo', 'buss_tenv'];
 const SHORT_DAYS = ['Søn', 'Man', 'Tir', 'Ons', 'Tor', 'Fre', 'Lør'];
 
 function StopChips({ label, stops, selected, role, onPick }: { label: string; stops: StopId[]; selected: StopId; role: 'from' | 'to'; onPick: (s: StopId) => void }) {
@@ -56,7 +56,7 @@ function SearchCard({ from, to, onChooseStop, onSwap, onOpenTrip, style }: {
   const [date, setDate] = useState(todayStr);
   const [calOpen, setCalOpen] = useState(false);
   const day = date < todayStr ? todayStr : date; // etter midnatt hopper søket til den nye dagen
-  const humla = sesong(rutedata(), ymd(now)).humla;
+  const aktive = kaier(rutedata(), ymd(now));
   const track = useLiveTrack(day === todayStr);
   const nowMin = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
 
@@ -80,8 +80,8 @@ function SearchCard({ from, to, onChooseStop, onSwap, onOpenTrip, style }: {
       <div style={{ fontFamily: 'var(--num)', fontSize: 30, color: 'var(--onDeep)', lineHeight: 1, marginBottom: 14 }}>Finn avgang</div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <StopChips label="Fra" role="from" stops={FROM_STOPS.filter(s => !(humla && s === 'vestgarden'))} selected={from} onPick={s => onChooseStop('from', s)} />
-          <StopChips label="Til" role="to" stops={TO_STOPS.filter(s => !(humla && s === 'vestgarden'))} selected={to} onPick={s => onChooseStop('to', s)} />
+          <StopChips label="Fra" role="from" stops={FROM_STOPS.filter(s => s === 'buss_tbg' || aktive.includes(s))} selected={from} onPick={s => onChooseStop('from', s)} />
+          <StopChips label="Til" role="to" stops={TO_STOPS.filter(s => s === 'buss_tenv' || aktive.includes(s))} selected={to} onPick={s => onChooseStop('to', s)} />
         </div>
         <button onClick={onSwap} aria-label="Bytt retning" title="Bytt retning" style={{ width: 48, height: 48, flexShrink: 0, borderRadius: 99, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.16)' }}>
           <Icon name="swap" size={20} color="var(--onDeep)" stroke={2.2} />

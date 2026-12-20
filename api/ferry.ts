@@ -5,7 +5,7 @@
 // M/F Humla = GO VAKKER RANDI, erstatningsferge mens M/F Jutøya er på verksted
 const HUMLA_MMSI = '257281900';
 const JUTOYA_MMSI = '257207800';
-const HUMLA_FROM = '2026-10-17', HUMLA_TO = '2027-02-28'; // samme periode som isMaintenancePeriod
+const HUMLA_FROM = '2026-10-17', HUMLA_TO = '2027-04-15'; // samme periode som isMaintenancePeriod
 
 function defaultMmsi(): string {
   const today = new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Oslo' }).slice(0, 10);

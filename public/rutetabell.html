@@ -275,10 +275,13 @@ async function loadSeason() {
   } catch (e) { /* uten nett */ }
   if (!t || !t.periods || !t.normal) return null;
   var today = getOsloDateStr();
-  var period = t.periods.find(function(p) { return today >= p.from && today <= p.to; });
+  // Perioder på én dag (julaften o.l.) hoppes over: tabellen viser de faste rutene
+  var period = t.periods.find(function(p) { return p.from !== p.to && today >= p.from && today <= p.to; });
   if (period) {
-    var humla = !!t.maintenance && period.from === t.maintenance.from;
-    return { humla: humla, name: humla ? 'MF "Humla" · 17. okt. 2026 – ca. 1. mars 2027' : period.name, dateFrom: period.from, loops: period.loops };
+    var humla = !!t.maintenance && today >= t.maintenance.from && today <= t.maintenance.to;
+    var all = period.loops.monFri.concat(period.loops.sat, period.loops.sun);
+    var alby = all.some(function(l) { return l.albykilenUt || l.albykilenInn; });
+    return { humla: humla, alby: alby, name: period.name, dateFrom: period.from, loops: period.loops };
   }
   var md = today.slice(5);
   if (t.summer && md >= t.summer.from && md <= t.summer.to) return { name: 'Sommerruter', loops: t.summer.loops };
@@ -322,6 +325,18 @@ const HUMLA_FRA_STOPS = [
   { label: 'Fra Tangen',    field: 'tangenInn',  cls: ''        },
   { label: 'Til Tenvik',    field: 'tenvikInn',  cls: ''        },
   { label: 'Buss fra Tenv', field: 'bussTenvik', cls: 'row-ext' },
+];
+
+// MF "Humla" bare til Albykilen (fom. 23. nov. 2026 til M/F Jutøya er tilbake)
+const ALBY_TIL_STOPS = [
+  { label: 'Buss fra Tbg.', field: 'bussTbg',     cls: 'row-ext' },
+  { label: 'Fra Tenvik',    field: 'tenvikUt',    cls: ''        },
+  { label: 'Albykilen',     field: 'albykilenUt', cls: ''        },
+];
+const ALBY_FRA_STOPS = [
+  { label: 'Fra Albykilen', field: 'albykilenInn', cls: ''        },
+  { label: 'Til Tenvik',    field: 'tenvikInn',    cls: ''        },
+  { label: 'Buss fra Tenv', field: 'bussTenvik',   cls: 'row-ext' },
 ];
 
 function renderTable(loops, stops) {
@@ -389,16 +404,19 @@ function noticeIcon(type) {
   if (season && season.humla) {
     document.title = 'Rutetider — MF "Humla"';
     document.getElementById('boat-name').innerHTML = 'Rutetider for<br>MF "Humla"';
-    document.getElementById('boat-eyebrow').textContent = 'Kun Tenvik – Tangen – Tenvik (Engø)';
+    document.getElementById('boat-eyebrow').textContent = season.alby ? 'Kun Tenvik – Albykilen' : 'Kun Tenvik – Tangen – Tenvik (Engø)';
     document.getElementById('topbar-title').textContent = 'MF "Humla" · Rutetider';
     document.getElementById('footer-boat').textContent = 'MF "Humla" (GO Vakker Randi) · Veierland Ferge';
-    document.getElementById('engo-note').innerHTML =
+    if (!season.alby) document.getElementById('engo-note').innerHTML =
       '⚠️ <strong>VIKTIG INFO TIL ENGØ:</strong> Røde enkeltavganger til/fra Engø kan forhåndsbestilles ved å ringe fergen på 918 88 219.<br>' +
       '<strong>ALL RETUR TIL ENGØ GÅR FRA TANGEN!</strong>';
-    notices = [
-      { type: 'warning', text: 'M/F Jutøya er på verksted. M/F HUMLA seiler fom. 17. oktober til ca. 1. mars. VESTGÅRDEN UTGÅR i hele perioden. Kun passasjerer og håndbagasje — ikke varer og last.' },
+    notices = (season.alby ? [
+      { type: 'warning', text: 'M/F Jutøya er på verksted. M/F HUMLA anløper KUN Albykilen på Veierland til M/F Jutøya er tilbake (ca. 15. april). Vestgården, Tangen og Engø utgår. Kun passasjerer og håndbagasje — ikke varer og last.' },
+      { type: 'info', text: 'Kveldsavgangene 20:10 fra Albykilen og siste avgang fra Tenvik (21:45 hverdager, 21:30 søndag) må bestilles før kl. 18:00 ved å ringe fergen. Egne juleruter: se appen eller veierland.org.' }
+    ] : [
+      { type: 'warning', text: 'M/F Jutøya er på verksted. M/F HUMLA seiler fom. 17. oktober. VESTGÅRDEN UTGÅR i hele perioden. Kun passasjerer og håndbagasje — ikke varer og last.' },
       { type: 'info', text: 'Røde Engø-avganger (lørdag og søndag) må forhåndsbestilles ved å ringe fergen.' }
-    ].concat(notices);
+    ]).concat(notices);
   }
 
   // Notices
@@ -421,7 +439,11 @@ function noticeIcon(type) {
     return;
   }
 
-  if (season.humla) {
+  if (season.alby) {
+    ttEl.innerHTML =
+      renderSection('TIL VEIERLAND MED M/F HUMLA', 'Tønsberg – Tenvik – Albykilen', 'til', season, ALBY_TIL_STOPS) +
+      renderSection('FRA VEIERLAND MED M/F HUMLA', 'Albykilen – Tenvik – Tønsberg', 'fra', season, ALBY_FRA_STOPS);
+  } else if (season.humla) {
     ttEl.innerHTML =
       renderSection('TIL VEIERLAND MED M/F HUMLA', 'Tønsberg – Tenvik – Tangen – Engø – Tangen', 'til', season, HUMLA_TIL_STOPS) +
       renderSection('FRA VEIERLAND MED M/F HUMLA', 'Tangen – Tenvik – Tønsberg', 'fra', season, HUMLA_FRA_STOPS);
