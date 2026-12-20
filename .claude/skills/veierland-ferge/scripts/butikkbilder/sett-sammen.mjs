@@ -24,8 +24,8 @@ const ios = [
 ];
 const ipad = [
   ['1-passasjer', 'Hele oversikten på én skjerm', 'Velg fra og til – avgangene og ferga ved siden av'],
-  ['2-ferge', 'Fergedisplay for mannskapet', 'Posisjon, neste anløp, vind, sjø og farevarsler'],
-  ['3-natt', 'Nattmodus for broa', 'Rødt lys som ikke blender i mørket'],
+  ['2-ferge', 'Fergedisplay for mannskapet', 'Neste avgang, bestillingsturer, vind og sjø'],
+  ['3-natt', 'Dag, skumring og natt', 'Rødt lys som ikke blender i mørket'],
   ['4-detalj', 'Trykk for detaljer', 'Alle stopp og tider for avgangen'],
 ];
 const sizes = {

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { FerryLoop } from '../data';
-import { dagEtikett, forrigeAvgang, fristStatus, fristTekst, kaier, nesteAvganger, reiser, rundturer, sesong, tabellDato, type Rutedata } from './index';
+import { bestillingsturer, dagEtikett, forrigeAvgang, fristStatus, fristTekst, kaier, nesteAvganger, reiser, rundturer, sesong, tabellDato, type Rutedata } from './index';
 import { buildRemoteTimetable } from '../timetableJson';
 
 // Små, faste rutedata: testene skal ikke endre seg når de ekte rutetidene gjør det.
@@ -152,5 +152,19 @@ describe('Albykilen (Humla 2026/27)', () => {
   test('rutetabellen hopper over dager med egne ruter', () => {
     expect(tabellDato(ekte, '2026-12-24')).toBe('2026-12-26');
     expect(tabellDato(ekte, '2026-12-21')).toBe('2026-12-21');
+  });
+});
+
+describe('bestillingsturer', () => {
+  test('hele bestillingsturer med frist, bare resten av dagen', () => {
+    expect(bestillingsturer(data, '2027-05-25')).toEqual([{ tid: '21:30', fra: 'tenvik', til: 'vestgarden', type: 'tur', frist: { dag: 'samme', kl: '18:00' } }]);
+    expect(bestillingsturer(data, '2027-05-25', 22 * 60)).toEqual([]);
+  });
+  test('Engø er bestillingsanløp på røde turer og utenfor Engø-sesongen', () => {
+    expect(bestillingsturer(data, '2026-11-03')).toEqual([{ tid: '08:30', fra: 'engo', til: 'engo', type: 'engo', frist: null }]);
+    expect(bestillingsturer(data, '2027-03-31').map(b => `${b.type} ${b.tid}`)).toEqual(['engo 10:20', 'tur 21:30']);
+  });
+  test('Lørdag tidlig: retur fra øya med frist kvelden før', () => {
+    expect(bestillingsturer(data, '2027-05-29')[0]).toMatchObject({ tid: '07:50', fra: 'vestgarden', til: 'tenvik', frist: { dag: 'kvelden-for', kl: '20:00' } });
   });
 });

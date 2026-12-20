@@ -174,3 +174,31 @@ export function fristStatus(reise: Reise, naa: Naa): FristStatus {
   const passert = dagerTil < 0 || (dagerTil === 0 && igjen <= 0);
   return { pakrevd: true, passert, frist: f, fristDato, dagerTil, minIgjen: dagerTil === 0 && !passert ? igjen : null };
 }
+
+// ── Bestillingsturer ────────────────────────────────────────────────────────
+
+// Et anløp eller en hel tur som bare kjøres når noen har bestilt (til fergedisplayet)
+export interface Bestillingstur {
+  tid: string;              // 'HH:MM' for første anløp med ferga (eller Engø-anløpet)
+  fra: StopId;
+  til: StopId;
+  type: 'tur' | 'engo';     // hele turen, eller bare Engø-anløpet
+  frist: Frist | null;      // fristen for hele turen; Engø har ingen fast frist
+}
+
+// Resten av dagens bestillingsturer fra og med minuttet fraMin, sortert etter tid
+export function bestillingsturer(data: Rutedata, dato: string, fraMin = 0): Bestillingstur[] {
+  const ut: Bestillingstur[] = [];
+  const engoRod = !erEngoSesong(data, dato) && !erHumla(data, dato);
+  for (const r of rundturer(data, dato)) {
+    const ferge = r.anlop.filter(a => !BUSS.includes(a.kai));
+    if (ferge.length < 2) continue;
+    if (r.bestilling) {
+      ut.push({ tid: ferge[0].tid, fra: ferge[0].kai, til: ferge[ferge.length - 1].kai, type: 'tur', frist: r.bestilling });
+      continue;
+    }
+    if (!r.rodEngo && !engoRod) continue;
+    for (const a of ferge) if (a.kai === 'engo') ut.push({ tid: a.tid, fra: 'engo', til: 'engo', type: 'engo', frist: null });
+  }
+  return ut.filter(b => tidTilMin(b.tid) >= fraMin).sort((a, b) => tidTilMin(a.tid) - tidTilMin(b.tid));
+}

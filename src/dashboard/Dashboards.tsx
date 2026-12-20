@@ -2,8 +2,8 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { type Reise } from '../ruter';
 import { DetailScreen } from '../screens/DetailScreen';
 import { PassengerDashboard } from './PassengerDashboard';
-import { CrewDashboard, NIGHT_VARS, type NightMode } from './CrewDashboard';
-import { useConditions, isDark } from './conditions';
+import { CrewDashboard, NIGHT_VARS, SKUMRING_VARS, type NightMode, type Palett } from './CrewDashboard';
+import { useConditions, lysFase } from './conditions';
 import { font } from './parts';
 import type { StopId, Weather } from '../types';
 
@@ -30,15 +30,15 @@ export function Dashboards({ from, to, weather, animate, texture, onChooseStop, 
   const [page, setPage] = useState(() => (read(PAGE_KEY, '0') === '1' ? 1 : 0));
   const pageRef = useRef(page);
   pageRef.current = page;
-  const [mode, setMode] = useState<NightMode>(() => read(NIGHT_KEY, 'auto') as NightMode);
-  const [dark, setDark] = useState(() => isDark());
+  const [mode, setMode] = useState<NightMode>(() => { const m = read(NIGHT_KEY, 'auto'); return (['auto', 'dag', 'skumring', 'natt'].includes(m) ? m : 'auto') as NightMode; });
+  const [fase, setFase] = useState<Palett>(() => lysFase());
   const [trip, setTrip] = useState<Reise | null>(null);
 
   useEffect(() => {
-    const id = setInterval(() => setDark(isDark()), 60_000);
+    const id = setInterval(() => setFase(lysFase()), 60_000);
     return () => clearInterval(id);
   }, []);
-  const night = mode === 'natt' || (mode === 'auto' && dark);
+  const palett: Palett = mode === 'auto' ? fase : mode;
 
   // Start på siden man var på sist, og bli der når skjermen snus
   useLayoutEffect(() => {
@@ -56,7 +56,8 @@ export function Dashboards({ from, to, weather, animate, texture, onChooseStop, 
     if (p !== pageRef.current) { setPage(p); write(PAGE_KEY, String(p)); }
   };
   const go = (p: number) => pager.current?.scrollTo({ left: p * pager.current.clientWidth, behavior: 'smooth' });
-  const switchNight = page === 1 && night;
+  // Sidevelgeren følger fargene på siden som vises
+  const pillVars = page === 1 && palett === 'natt' ? NIGHT_VARS : page === 1 && palett === 'skumring' ? SKUMRING_VARS : {};
 
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'var(--deep)', backgroundImage: 'linear-gradient(160deg, var(--deep), color-mix(in srgb, var(--deep2) 55%, var(--deep)))' }}>
@@ -66,14 +67,14 @@ export function Dashboards({ from, to, weather, animate, texture, onChooseStop, 
             onChooseStop={onChooseStop} onSwap={onSwap} onOpenTrip={setTrip} onOpenWeather={onOpenWeather} onOpenSettings={onOpenSettings} />
         </section>
         <section style={{ flex: '0 0 100%', height: '100%', scrollSnapAlign: 'start', scrollSnapStop: 'always' }}>
-          <CrewDashboard conditions={conditions} active={page === 1} night={night} mode={mode} onMode={m => { setMode(m); write(NIGHT_KEY, m); }} />
+          <CrewDashboard conditions={conditions} active={page === 1} palett={palett} mode={mode} onMode={m => { setMode(m); write(NIGHT_KEY, m); }} />
         </section>
       </div>
 
       {/* Valg av side nederst på midten; sveip fungerer også */}
-      <div style={{ position: 'absolute', left: '50%', bottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)', transform: 'translateX(-50%)', display: 'flex', gap: 4, padding: 4, borderRadius: 99, background: switchNight ? 'rgba(212,81,63,0.08)' : 'rgba(var(--glassRgb),0.08)', border: `1px solid ${switchNight ? 'rgba(212,81,63,0.25)' : 'rgba(var(--glassRgb),0.14)'}`, backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' }}>
+      <div style={{ position: 'absolute', left: '50%', bottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)', transform: 'translateX(-50%)', display: 'flex', gap: 4, padding: 4, borderRadius: 99, ...(pillVars as React.CSSProperties), background: 'rgba(var(--glassRgb),0.08)', border: '1px solid rgba(var(--glassRgb),0.14)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' }}>
         {PAGES.map((name, i) => (
-          <button key={name} onClick={() => go(i)} aria-pressed={page === i} style={{ padding: '7px 16px', borderRadius: 99, border: 'none', cursor: 'pointer', fontFamily: font, fontWeight: 700, fontSize: 12.5, background: page === i ? (switchNight ? NIGHT_VARS['--accent2'] : 'var(--accentOnDeep)') : 'transparent', color: page === i ? (switchNight ? '#070303' : 'var(--deep)') : (switchNight ? NIGHT_VARS['--onDeepDim'] : 'var(--onDeepDim)') }}>
+          <button key={name} onClick={() => go(i)} aria-pressed={page === i} style={{ padding: '7px 16px', borderRadius: 99, border: 'none', cursor: 'pointer', fontFamily: font, fontWeight: 700, fontSize: 12.5, background: page === i ? 'var(--accentOnDeep)' : 'transparent', color: page === i ? 'var(--deep)' : 'var(--onDeepDim)' }}>
             {name}
           </button>
         ))}

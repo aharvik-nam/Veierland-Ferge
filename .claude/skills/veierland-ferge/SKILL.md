@@ -122,14 +122,16 @@ Brukeren har bestemt hva som er viktigst på hver side.
   - Trykker man på en avgang, åpnes detaljsiden som et panel.
   - Kartet («Andre båter») og «Verdt å vite» (farevarsler, admin-meldinger, Humla-varselet og punktlighet) står til siden.
   - Været ligger i værknappen når skjermen ligger, og som eget kort når den står.
-- **Ferge** (`CrewDashboard.tsx`): det viktigste er hvor ferga er, de neste anløpene, vind og vær, og farevarsler.
-  - Kartet er størst, og andre båter er slått på.
-  - «Neste anløp» (`nesteAnlop()` i `src/ferga/`) viser rundturene lagt etter hverandre. Det første anløpet har beregnet ankomst og hvor mye ferga er etter ruta. Engø-anløp på røde turer og hele bestillingsturer er merket «ved bestilling».
-  - Vind har retning, vindkast og søyler for de neste 8 timene. Søylene blir røde fra liten kuling.
-  - Fliser for bølger, sjøtemperatur, vannstand, sikt, nedbør og sol.
+- **Ferge** (`CrewDashboard.tsx`): det viktigste først. Øverst neste avgang, så bestillingsturer, anløp, kart, vind og sjø (se docs/adr/0005).
+  - «Neste avgang» er størst: klokkeslett, nedtelling, hvor ferga skal videre, om den er i rute (eller hvor mange min etter), beregnet ankomst og fart/kurs. Klokka øverst til venstre er liten.
+  - «Bestillingsturer i dag» (`bestillingsturer()` i `src/ruter/`) viser turer og Engø-anløp som bare kjøres ved bestilling, med fristen. Appen registrerer ikke bestillinger (avklares med ferga først).
+  - «Neste anløp» (`nesteAnlop()` i `src/ferga/`) viser rundturene lagt etter hverandre med rutetid og nedtelling. Det første anløpet har beregnet ankomst og hvor mye ferga er etter ruta. Bestillingsanløp er merket.
+  - Vind har retning, vindkast og søyler for de neste 8 timene, med stiplede linjer ved 15 og 20 m/s: 15–20 m/s er utfordrende, men kapteinen avgjør (`VIND_UTFORDRENDE`, `VIND_HOY`).
+  - Fliser for bølger, sikt, vannstand, nedbør, sjøtemperatur og sol.
   - Fargeskala fra grønn (normalt) til rød (ekstremt) på flisene, vindtallet og vindstolpene, med nivå 0–6 fra `src/dashboard/severity.ts`. Grensene står kommentert der: vind etter Beaufort (rød ved storm, mørk rød ved orkan), bølger, nedbør, tåke, vannstand over middelvann og sjøtemperaturens avvik fra månedsnormalen. Et aktivt farevarsel fra MET (vind/kuling, stormflo, regn) gir minst gult, oransje eller rødt nivå. I nattmodus blir skalaen røde nyanser (`--sev0`–`--sev6` i `NIGHT_VARS`).
-  - Farevarsler fra MET står midt i toppen, og en klokke står øverst til venstre.
-  - Nattmodus (rødt på svart, så nattsynet bevares) er Auto etter solen, Natt eller Dag. Den velges med knappen øverst til høyre.
+  - Farevarsler fra MET og meldinger fra admin-panelet står midt i toppen.
+  - Lysmodus velges øverst til høyre: Auto, Dag, Skumring eller Natt. Auto følger sola (`lysFase()`): skumring fra 15 min før solnedgang til 60 min etter (og motsatt om morgenen), natt ellers når sola er nede. Skumring er appens mørke marinetema; natt er rødt på svart (tekst 7,3:1) så nattsynet bevares.
+  - Nederst: «Ikke navigasjonsutstyr».
   - Skjermen holdes på der nettleseren støtter det (Wake Lock). På en iPad som skal stå fremme, bør Autolås likevel settes til «Aldri».
 - **Kartet på dashbordene** (`MapCard` i `parts.tsx`) måler boksen sin og velger et utsnitt som er sentrert på ruta Tenvik–Engø (`viewBoxFor` i `MapView.tsx`).
 - **Data:**

@@ -44,5 +44,8 @@ if (only === 'all' || only === 'ipad') {
   ({ ctx, page } = await open(W, H, 2, { vf_dashside: '1', vf_nattmodus: 'natt', vf_batar_ferge: '1' }));
   await snap(page, 'ipad-3-natt');
   await ctx.close();
+  ({ ctx, page } = await open(W, H, 2, { vf_dashside: '1', vf_nattmodus: 'skumring', vf_batar_ferge: '1' }));
+  await snap(page, 'ipad-5-skumring'); // ikke i butikken, men nyttig å se
+  await ctx.close();
 }
 await lukk();

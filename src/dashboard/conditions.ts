@@ -81,12 +81,16 @@ export function sunTimes(date: Date, lat = 59.16, lng = 10.34): { rise: Date | n
   return { rise: toDate(jTransit - H / 360), set: toDate(jTransit + H / 360) };
 }
 
-// Er det mørkt ute nå (fra 20 min etter solnedgang til 20 min før soloppgang)?
-export function isDark(now = new Date()): boolean {
+
+// Lysfase for fergedisplayet i Auto: skumring fra 15 min før solnedgang til 60 min etter (og motsatt om morgenen),
+// natt ellers når sola er nede
+export function lysFase(now = new Date()): 'dag' | 'skumring' | 'natt' {
   const { rise, set } = sunTimes(now);
-  if (!rise || !set) return false;
-  const t = now.getTime(), m = 20 * 60_000;
-  return t > set.getTime() + m || t < rise.getTime() - m;
+  if (!rise || !set) return 'dag';
+  const t = now.getTime(), m = 60_000;
+  if (t >= rise.getTime() + 15 * m && t <= set.getTime() - 15 * m) return 'dag';
+  if (t > set.getTime() + 60 * m || t < rise.getTime() - 60 * m) return 'natt';
+  return 'skumring';
 }
 
 export function osloHm(d: Date | string | null): string {
