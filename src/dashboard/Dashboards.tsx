@@ -83,7 +83,7 @@ export function Dashboards({ from, to, weather, animate, texture, onChooseStop, 
       {trip && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 80, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <div onClick={() => setTrip(null)} style={{ position: 'absolute', inset: 0, background: 'rgba(7,20,24,0.55)', backdropFilter: 'blur(3px)' }} />
-          <div style={{ position: 'relative', width: 'min(430px, 94vw)', maxHeight: 'min(860px, 92dvh)', overflowY: 'auto', borderRadius: 28, background: 'var(--surface)', boxShadow: '0 30px 80px rgba(0,0,0,0.45)', transform: 'translateZ(0)' }}>
+          <div style={{ position: 'relative', width: 'min(430px, 94vw)', maxHeight: 'min(860px, calc(92dvh / var(--tz, 1)))', overflowY: 'auto', borderRadius: 28, background: 'var(--surface)', boxShadow: '0 30px 80px rgba(0,0,0,0.45)', transform: 'translateZ(0)' }}>
             <DetailScreen trip={trip} from={from} animate={animate} texture={texture} onBack={() => setTrip(null)} tick={0} />
           </div>
         </div>

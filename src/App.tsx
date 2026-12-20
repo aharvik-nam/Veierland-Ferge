@@ -47,7 +47,7 @@ function SettingsSheet({ open, utseende, storTekst, onUtseende, onStorTekst, onT
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 90, pointerEvents: open ? 'auto' : 'none' }}>
       <div onClick={onClose} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.45)', backdropFilter: 'blur(2px)', opacity: open ? 1 : 0, transition: 'opacity 0.28s ease' }} />
-      <div role="dialog" aria-label="Innstillinger" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, maxWidth: 560, margin: '0 auto', maxHeight: '90dvh', overflowY: 'auto', background: 'var(--surface)', color: 'var(--ink)', borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: '14px 20px calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 24px)', transform: open ? 'translateY(0)' : 'translateY(110%)', transition: 'transform 0.34s cubic-bezier(0.22,1,0.36,1)' }}>
+      <div role="dialog" aria-label="Innstillinger" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, maxWidth: 560, margin: '0 auto', maxHeight: 'calc(90dvh / var(--tz, 1))', overflowY: 'auto', background: 'var(--surface)', color: 'var(--ink)', borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: '14px 20px calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 24px)', transform: open ? 'translateY(0)' : 'translateY(110%)', transition: 'transform 0.34s cubic-bezier(0.22,1,0.36,1)' }}>
         <div style={{ width: 42, height: 5, borderRadius: 99, background: 'var(--line)', margin: '0 auto 14px' }} />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ fontFamily: SG, fontWeight: 700, fontSize: 22 }}>Innstillinger</div>
@@ -267,8 +267,9 @@ export default function App() {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEMES[themeKey].deep);
     document.documentElement.style.colorScheme = themeKey === 'lys' ? 'light' : 'dark';
   }, [themeKey]);
-  // Stor tekst forstørrer hele appen, så alt vokser sammen og ingenting faller ut av sine felt
-  const zoom: React.CSSProperties = storTekst ? { zoom: 1.15 } : {};
+  // Stor tekst forstørrer hele appen, så alt vokser sammen og ingenting faller ut av sine felt.
+  // Høyder i dvh forstørres også, så arkene deler makshøyden på --tz for ikke å bli høyere enn skjermen.
+  const zoom = (storTekst ? { zoom: 1.15, '--tz': 1.15 } : {}) as React.CSSProperties;
 
   const swap = useCallback(() => {
     setFrom(prev => { setTo(prev); return to; });

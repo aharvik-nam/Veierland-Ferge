@@ -34,7 +34,7 @@ export function FerryMap({ open, f, note, highlight, kaier, onClose }: {
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 85, pointerEvents: open ? 'auto' : 'none' }} aria-hidden={!open}>
       <div onClick={onClose} style={{ position: 'absolute', inset: 0, background: 'rgba(7,20,24,0.5)', backdropFilter: 'blur(2px)', opacity: open ? 1 : 0, transition: 'opacity 0.28s ease' }} />
-      <div role="dialog" aria-label="Kart over ferga" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, maxWidth: 520, margin: '0 auto', maxHeight: '94dvh', overflowY: 'auto', background: 'var(--deep)', borderTopLeftRadius: 28, borderTopRightRadius: 28, transform: open ? 'translateY(0)' : 'translateY(110%)', transition: 'transform 0.34s cubic-bezier(0.22,1,0.36,1)', boxShadow: '0 -20px 50px rgba(0,0,0,0.35)', paddingBottom: 'calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 16px)' }}>
+      <div role="dialog" aria-label="Kart over ferga" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, maxWidth: 520, margin: '0 auto', maxHeight: 'calc(94dvh / var(--tz, 1))', overflowY: 'auto', background: 'var(--deep)', borderTopLeftRadius: 28, borderTopRightRadius: 28, transform: open ? 'translateY(0)' : 'translateY(110%)', transition: 'transform 0.34s cubic-bezier(0.22,1,0.36,1)', boxShadow: '0 -20px 50px rgba(0,0,0,0.35)', paddingBottom: 'calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 16px)' }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, padding: '18px 18px 12px' }}>
           <div style={{ minWidth: 0 }}>
             <Label color="var(--onDeepDim)" style={{ fontSize: 13 }}>Ferga nå</Label>
