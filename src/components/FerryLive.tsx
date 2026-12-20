@@ -107,13 +107,13 @@ export function FerryLive({ dep, showNote = true }: { dep?: Reise | null; showNo
     >
       <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10, padding: '2px 2px 12px' }}>
         <div style={{ minWidth: 0 }}>
-          <Label color="var(--onDeepDim)" style={{ fontSize: 9 }}>Ferga nå · {sesong(rutedata(), f.naa.dato).ferge}</Label>
+          <Label color="var(--onDeepDim)" style={{ fontSize: 13 }}>Ferga nå · {sesong(rutedata(), f.naa.dato).ferge}</Label>
           <div style={{ marginTop: 5, fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 17, color: 'var(--onDeep)', lineHeight: 1.2 }}>
             {statusText}
             {moving && !far && <span style={{ fontWeight: 600, fontSize: 13, color: 'var(--onDeepDim)' }}> · {pos.fart!.toFixed(0)} knop</span>}
           </div>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexShrink: 0, fontFamily: "'Space Grotesk', sans-serif", fontWeight: 500, fontSize: 11, color: age.stale ? 'color-mix(in srgb, var(--warn) 55%, white)' : 'var(--onDeepDim)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexShrink: 0, fontFamily: "'Space Grotesk', sans-serif", fontWeight: 500, fontSize: 12.5, color: age.stale ? 'color-mix(in srgb, var(--warn) 55%, white)' : 'var(--onDeepDim)' }}>
           <Icon name="clock" size={12} color="currentColor" stroke={2} />
           <span style={{ whiteSpace: 'nowrap' }}>{age.short}</span>
         </div>

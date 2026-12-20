@@ -98,12 +98,12 @@ export function MapCard({ vesselsKey, vesselsDefault = false, showTimes = true, 
       {/* én linje: «FERGA NÅ  På vei mot Tangen · 6 knop», så kartet får mest mulig høyde */}
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, padding: '2px 4px 10px' }}>
         <div style={{ minWidth: 0, display: 'flex', alignItems: 'baseline', gap: 10, whiteSpace: 'nowrap', overflow: 'hidden' }}>
-          <Label style={{ fontSize: 9.5, flexShrink: 0 }}>Ferga nå</Label>
+          <Label style={{ fontSize: 13, flexShrink: 0 }}>Ferga nå</Label>
           <span style={{ fontFamily: font, fontWeight: 700, fontSize: 16, color: 'var(--onDeep)', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {st ? statusTekst(st) : 'Henter posisjon …'}{moving && <span style={{ fontWeight: 600, fontSize: 13, color: 'var(--onDeepDim)' }}> · {pos!.fart!.toFixed(0)} knop</span>}
           </span>
         </div>
-        {age && <span style={{ display: 'flex', alignItems: 'center', gap: 5, flexShrink: 0, fontFamily: font, fontSize: 11.5, color: age.stale ? 'color-mix(in srgb, var(--warn) 55%, white)' : 'var(--onDeepDim)' }}><Icon name="clock" size={12} color="currentColor" stroke={2} />{age.short}</span>}
+        {age && <span style={{ display: 'flex', alignItems: 'center', gap: 5, flexShrink: 0, fontFamily: font, fontSize: 12.5, color: age.stale ? 'color-mix(in srgb, var(--warn) 55%, white)' : 'var(--onDeepDim)' }}><Icon name="clock" size={12} color="currentColor" stroke={2} />{age.short}</span>}
       </div>
       {showTimes && <TimeCells times={times} style={{ marginBottom: 10 }} />}
       <div style={{ position: 'relative', flex: 1, minHeight: 160, borderRadius: 'var(--radSm)', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)' }}>
@@ -120,7 +120,7 @@ export function MapCard({ vesselsKey, vesselsDefault = false, showTimes = true, 
             </button>
           ))}
         </div>
-        <div style={{ position: 'absolute', right: 6, bottom: 6, padding: '2px 7px', borderRadius: 6, background: 'color-mix(in srgb, var(--deep) 70%, transparent)', fontFamily: font, fontSize: 9.5, color: 'var(--onDeepDim)' }}>© OpenStreetMap-bidragsytere · AIS: BarentsWatch</div>
+        <div style={{ position: 'absolute', right: 6, bottom: 6, padding: '2px 7px', borderRadius: 6, background: 'color-mix(in srgb, var(--deep) 70%, transparent)', fontFamily: font, fontSize: 11.5, color: 'var(--onDeepDim)' }}>© OpenStreetMap-bidragsytere · AIS: BarentsWatch</div>
       </div>
     </Card>
   );
@@ -134,18 +134,18 @@ export function WeatherHours({ hours, count = 8, onOpen, style }: { hours: HourW
     <Card style={{ padding: 0, ...style }}>
       <Tag onClick={onOpen} style={{ display: 'block', width: '100%', padding: '14px 16px', textAlign: 'left', background: 'transparent', border: 'none', cursor: onOpen ? 'pointer' : 'default' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-          <Label style={{ fontSize: 10 }}>Vær · Veierland</Label>
-          <span style={{ fontFamily: font, fontSize: 11, color: 'var(--onDeepDim)' }}>MET Norge</span>
+          <Label style={{ fontSize: 13 }}>Vær · Veierland</Label>
+          <span style={{ fontFamily: font, fontSize: 12.5, color: 'var(--onDeepDim)' }}>MET Norge</span>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: `repeat(${list.length || 1}, 1fr)`, gap: 4, marginTop: 10, textAlign: 'center' }}>
           {list.map(h => {
             const wp = weatherProps(yrSymbolToCode(h.symbol));
             return (
               <div key={h.time} style={{ fontFamily: font, color: 'var(--onDeep)' }}>
-                <div style={{ fontSize: 11.5, color: 'var(--onDeepDim)' }}>{osloHm(h.time).slice(0, 2)}</div>
+                <div style={{ fontSize: 12.5, color: 'var(--onDeepDim)' }}>{osloHm(h.time).slice(0, 2)}</div>
                 <div style={{ display: 'flex', justifyContent: 'center', margin: '5px 0 3px' }}><Icon name={wp.name} size={20} color="var(--onDeep)" stroke={1.8} /></div>
                 <div style={{ fontWeight: 700, fontSize: 15 }}>{h.temp != null ? `${Math.round(h.temp)}°` : '–'}</div>
-                <div style={{ fontSize: 11, color: 'var(--onDeepDim)', marginTop: 2, whiteSpace: 'nowrap' }}>{h.wind != null ? `${Math.round(h.wind)} ${compass(h.dir)}` : ''}</div>
+                <div style={{ fontSize: 12.5, color: 'var(--onDeepDim)', marginTop: 2, whiteSpace: 'nowrap' }}>{h.wind != null ? `${Math.round(h.wind)} ${compass(h.dir)}` : ''}</div>
               </div>
             );
           })}

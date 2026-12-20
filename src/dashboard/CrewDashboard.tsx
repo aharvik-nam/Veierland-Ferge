@@ -37,9 +37,9 @@ function Tile({ label, value, sub, icon, level }: { label: string; value: React.
       background: c ? `color-mix(in srgb, ${c} ${level! >= 2 ? 20 : 9}%, transparent)` : 'rgba(255,255,255,0.05)',
       boxShadow: c ? `inset 0 4px 0 ${c}` : undefined }}>
       {icon && <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 3 }}><Icon name={icon} size={15} color="var(--onDeep)" stroke={1.8} /></div>}
-      <Label style={{ fontSize: 9 }}>{label}</Label>
+      <Label style={{ fontSize: 13 }}>{label}</Label>
       <div style={{ marginTop: 3, fontFamily: font, fontWeight: 700, fontSize: 19, color: 'var(--onDeep)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{value}</div>
-      {sub && <div style={{ fontFamily: font, fontSize: 11, color: 'var(--onDeepDim)', marginTop: 1, lineHeight: 1.3 }}>{sub}</div>}
+      {sub && <div style={{ fontFamily: font, fontSize: 12.5, color: 'var(--onDeepDim)', marginTop: 1, lineHeight: 1.3 }}>{sub}</div>}
     </div>
   );
 }
@@ -54,8 +54,8 @@ function NextCalls({ count, style }: { count: number; style?: React.CSSPropertie
   return (
     <Card style={{ padding: '14px 12px 8px', ...style }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '0 6px 6px' }}>
-        <Label style={{ fontSize: 10 }}>Neste anløp</Label>
-        <span style={{ fontFamily: font, fontSize: 11.5, color: 'var(--onDeepDim)' }}>rutetid</span>
+        <Label style={{ fontSize: 13 }}>Neste anløp</Label>
+        <span style={{ fontFamily: font, fontSize: 12.5, color: 'var(--onDeepDim)' }}>rutetid</span>
       </div>
       <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
         {calls.map((c, i) => {
@@ -64,16 +64,16 @@ function NextCalls({ count, style }: { count: number; style?: React.CSSPropertie
           const mins = Math.round((c.beregnet ?? c.ankomst) - nowMin);
           const time = c.avgang - c.ankomst >= 2 ? `${hhmm(c.ankomst)}–${hhmm(c.avgang)}` : hhmm(c.ankomst);
           return (
-            <div key={`${c.kai}${c.ankomst}`} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: first ? '11px 10px' : '8px 10px', marginBottom: 2, borderRadius: 12, background: first ? 'color-mix(in srgb, var(--accentOnDeep) 15%, transparent)' : 'transparent', opacity: c.bestilling ? 0.75 : 1 }}>
+            <div key={`${c.kai}${c.ankomst}`} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: first ? '11px 10px' : '8px 10px', marginBottom: 2, borderRadius: 12, background: first ? 'color-mix(in srgb, var(--accentOnDeep) 15%, transparent)' : 'transparent', opacity: c.bestilling ? 0.9 : 1 }}>
               <span style={{ width: 10, height: 10, borderRadius: 10, flexShrink: 0, background: first ? 'var(--accentOnDeep)' : 'transparent', border: `2px solid ${first ? 'var(--accentOnDeep)' : 'var(--onDeepDim)'}` }} />
               <span style={{ fontFamily: font, fontWeight: 700, fontSize: first ? 21 : 17, color: 'var(--onDeep)', flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {stopsMap[c.kai]}
-                {c.bestilling && <span style={{ fontWeight: 600, fontSize: 12, color: 'color-mix(in srgb, var(--bad) 45%, white)' }}> · ved bestilling</span>}
+                {c.bestilling && <span style={{ fontWeight: 600, fontSize: 13, color: 'color-mix(in srgb, var(--bad) 45%, white)' }}> · ved bestilling</span>}
               </span>
               <span style={{ textAlign: 'right', flexShrink: 0 }}>
                 <span style={{ display: 'block', fontFamily: font, fontWeight: 700, fontSize: first ? 21 : 17, color: 'var(--onDeep)', fontVariantNumeric: 'tabular-nums' }}>{time}</span>
                 {first && (
-                  <span style={{ display: 'block', fontFamily: font, fontWeight: 700, fontSize: 12, color: late != null && late > 2 ? 'color-mix(in srgb, var(--warn) 55%, white)' : 'var(--accentOnDeep)' }}>
+                  <span style={{ display: 'block', fontFamily: font, fontWeight: 700, fontSize: 13, color: late != null && late > 2 ? 'color-mix(in srgb, var(--warn) 55%, white)' : 'var(--accentOnDeep)' }}>
                     {c.beregnet != null ? `ca. ${hhmm(c.beregnet)}${late != null && late > 2 ? ` · ${late} min etter` : ''}` : mins > 0 ? `om ${fmtCountdown(mins)}` : 'nå'}
                   </span>
                 )}
@@ -113,7 +113,7 @@ export function CrewDashboard({ conditions, active, night, mode, onMode }: {
   const wind = (
     <Card>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-        <Label style={{ fontSize: 10 }}>Vind og vær</Label>
+        <Label style={{ fontSize: 13 }}>Vind og vær</Label>
         {wx && <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontFamily: font, fontWeight: 600, fontSize: 13, color: 'var(--onDeep)' }}><Icon name={wp.name} size={16} color="var(--onDeep)" stroke={1.9} />{wx.now.temp != null ? `${Math.round(wx.now.temp)} °C` : ''} · {wp.text}</span>}
       </div>
       {wx ? (
@@ -138,15 +138,15 @@ export function CrewDashboard({ conditions, active, night, mode, onMode }: {
               const windH = ((x.wind ?? 0) / maxWind) * 70, gustH = (Math.max(0, (x.gust ?? 0) - (x.wind ?? 0)) / maxWind) * 70;
               return (
                 <div key={x.time} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', fontFamily: font }}>
-                  <span style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--onDeep)', marginBottom: 2 }}>{Math.round(x.wind ?? 0)}</span>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--onDeep)', marginBottom: 2 }}>{Math.round(x.wind ?? 0)}</span>
                   <div style={{ width: '100%', height: gustH, background: 'color-mix(in srgb, var(--accentOnDeep) 55%, transparent)', borderRadius: '4px 4px 0 0' }} />
                   <div style={{ width: '100%', height: windH, background: levelColor(windLevel(x.wind ?? 0)), borderRadius: gustH ? 0 : '4px 4px 0 0' }} />
-                  <span style={{ fontSize: 10.5, color: 'var(--onDeepDim)', marginTop: 4 }}>{osloHm(x.time).slice(0, 2)}</span>
+                  <span style={{ fontSize: 12, color: 'var(--onDeepDim)', marginTop: 4 }}>{osloHm(x.time).slice(0, 2)}</span>
                 </div>
               );
             })}
           </div>
-          <div style={{ display: 'flex', gap: 14, marginTop: 6, fontFamily: font, fontSize: 10.5, color: 'var(--onDeepDim)' }}>
+          <div style={{ display: 'flex', gap: 14, marginTop: 6, fontFamily: font, fontSize: 12, color: 'var(--onDeepDim)' }}>
             <span><span style={{ display: 'inline-block', width: 22, height: 9, borderRadius: 2, background: `linear-gradient(90deg, ${levelColor(0)}, ${levelColor(2)}, ${levelColor(5)})`, marginRight: 5 }} />vind (grønn normalt, rød storm)</span>
             <span><span style={{ display: 'inline-block', width: 9, height: 9, borderRadius: 2, background: 'color-mix(in srgb, var(--accentOnDeep) 55%, transparent)', marginRight: 5 }} />vindkast</span>
           </div>
@@ -174,7 +174,7 @@ export function CrewDashboard({ conditions, active, night, mode, onMode }: {
             <NumTime size={portrait ? 60 : 64} color="var(--onDeep)">{now.toTimeString().slice(0, 5)}</NumTime>
             <NumTime size={portrait ? 30 : 32} color="var(--onDeepDim)" style={{ marginLeft: 4 }}>:{now.toTimeString().slice(6, 8)}</NumTime>
           </div>
-          <Label style={{ fontSize: 10, display: 'block', marginTop: 6 }}>{dateLine(now)} · {sesong(rutedata(), ymd(now)).ferge}</Label>
+          <Label style={{ fontSize: 13, display: 'block', marginTop: 6 }}>{dateLine(now)} · {sesong(rutedata(), ymd(now)).ferge}</Label>
         </div>
         {/* farevarsler fra MET midt i toppen, så de ikke kan overses */}
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'center' }}>
@@ -182,7 +182,7 @@ export function CrewDashboard({ conditions, active, night, mode, onMode }: {
           {!alerts.length && <span style={{ display: 'flex', alignItems: 'center', gap: 7, fontFamily: font, fontSize: 13, color: 'var(--onDeepDim)' }}><Icon name="check" size={14} color="currentColor" stroke={2.2} />Ingen farevarsler fra MET</span>}
         </div>
         <button onClick={() => onMode(mode === 'auto' ? 'natt' : mode === 'natt' ? 'dag' : 'auto')} aria-label={`Nattmodus: ${modeLabel}`} title="Nattmodus: Auto (etter solen), Natt eller Dag"
-          style={{ flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, padding: '9px 12px', borderRadius: 16, background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', cursor: 'pointer', fontFamily: font, fontWeight: 700, fontSize: 11, color: 'var(--onDeep)' }}>
+          style={{ flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, padding: '9px 12px', borderRadius: 16, background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', cursor: 'pointer', fontFamily: font, fontWeight: 700, fontSize: 12.5, color: 'var(--onDeep)' }}>
           <Icon name={night ? 'moon' : 'sun'} size={20} color="var(--onDeep)" stroke={1.9} />
           {modeLabel}
         </button>

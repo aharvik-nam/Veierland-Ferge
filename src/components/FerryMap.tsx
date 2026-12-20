@@ -37,11 +37,11 @@ export function FerryMap({ open, f, note, highlight, kaier, onClose }: {
       <div role="dialog" aria-label="Kart over ferga" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, maxWidth: 520, margin: '0 auto', maxHeight: '94dvh', overflowY: 'auto', background: 'var(--deep)', borderTopLeftRadius: 28, borderTopRightRadius: 28, transform: open ? 'translateY(0)' : 'translateY(110%)', transition: 'transform 0.34s cubic-bezier(0.22,1,0.36,1)', boxShadow: '0 -20px 50px rgba(0,0,0,0.35)', paddingBottom: 'calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 16px)' }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, padding: '18px 18px 12px' }}>
           <div style={{ minWidth: 0 }}>
-            <Label color="var(--onDeepDim)" style={{ fontSize: 9.5 }}>Ferga nå</Label>
+            <Label color="var(--onDeepDim)" style={{ fontSize: 13 }}>Ferga nå</Label>
             <div style={{ marginTop: 5, fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 18, color: 'var(--onDeep)', lineHeight: 1.25 }}>
               {title}{moving && <span style={{ fontWeight: 600, fontSize: 14, color: 'var(--onDeepDim)' }}> · {pos.fart!.toFixed(0)} knop</span>}
             </div>
-            <div style={{ marginTop: 4, display: 'flex', alignItems: 'center', gap: 5, fontFamily: "'Space Grotesk', sans-serif", fontWeight: 500, fontSize: 12, color: 'var(--onDeepDim)' }}>
+            <div style={{ marginTop: 4, display: 'flex', alignItems: 'center', gap: 5, fontFamily: "'Space Grotesk', sans-serif", fontWeight: 500, fontSize: 13, color: 'var(--onDeepDim)' }}>
               <Icon name="clock" size={12} color="currentColor" stroke={2} />AIS-posisjon {ageText.toLowerCase()}
             </div>
           </div>
@@ -68,7 +68,7 @@ export function FerryMap({ open, f, note, highlight, kaier, onClose }: {
             <span>{note}</span>
           </div>
         )}
-        <div style={{ margin: '14px 18px 0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, fontFamily: "'Space Grotesk', sans-serif", fontSize: 11.5, color: 'var(--onDeepDim)' }}>
+        <div style={{ margin: '14px 18px 0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, fontFamily: "'Space Grotesk', sans-serif", fontSize: 12.5, color: 'var(--onDeepDim)' }}>
           <span>Kart: © OpenStreetMap-bidragsytere · AIS: BarentsWatch</span>
           <a href={`https://maps.google.com/?q=${pos.lat},${pos.lng}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--onDeep)', fontWeight: 600, whiteSpace: 'nowrap' }}>Google Maps</a>
         </div>

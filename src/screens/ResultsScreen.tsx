@@ -51,7 +51,7 @@ export function CalendarSheet({ open, selected, onSelect, onClose }: { open: boo
         {/* Weekday header */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4, marginBottom: 6 }}>
           {['Ma', 'Ti', 'On', 'To', 'Fr', 'Lø', 'Sø'].map(wd => (
-            <div key={wd} style={{ textAlign: 'center', fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 10.5, letterSpacing: '0.08em', color: 'var(--inkDim)', textTransform: 'uppercase' }}>{wd}</div>
+            <div key={wd} style={{ textAlign: 'center', fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 12, letterSpacing: '0.08em', color: 'var(--inkDim)', textTransform: 'uppercase' }}>{wd}</div>
           ))}
         </div>
 
@@ -109,7 +109,7 @@ function DayChips({ selected, onSelect }: { selected: string; onSelect: (ds: str
         {isCustom ? (
           <>
             <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 12.5, color: 'var(--accentInk)', whiteSpace: 'nowrap' }}>{customLabel}</span>
-            <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 10, color: 'var(--accentInk)', opacity: 0.8 }}>{`${customDate!.getDate()}.${customDate!.getMonth() + 1}`}</span>
+            <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 12, color: 'var(--accentInk)', opacity: 0.8 }}>{`${customDate!.getDate()}.${customDate!.getMonth() + 1}`}</span>
           </>
         ) : (
           <Icon name="calendar" size={17} color="var(--onDeep)" stroke={2} />
@@ -124,7 +124,7 @@ function DayChips({ selected, onSelect }: { selected: string; onSelect: (ds: str
             return (
               <button key={d.ds} onClick={() => onSelect(d.ds)} style={{ flexShrink: 0, padding: '9px 15px', borderRadius: 99, border: on ? '1.5px solid var(--accent)' : '1px solid rgba(255,255,255,0.14)', background: on ? 'var(--accent)' : 'rgba(255,255,255,0.07)', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
                 <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 12.5, color: on ? 'var(--accentInk)' : 'var(--onDeep)' }}>{d.label}</span>
-                <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 10, color: on ? 'var(--accentInk)' : 'var(--onDeepDim)' }}>{d.num}</span>
+                <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 12, color: on ? 'var(--accentInk)' : 'var(--onDeepDim)' }}>{d.num}</span>
               </button>
             );
           })}
@@ -208,7 +208,7 @@ export function ResultsScreen({ from, to, selectedDate, onSelectDate, animate, t
         </div>
         {sesong(rutedata(), ymd(selDate)).sommer && (
           <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 8 }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 12px', borderRadius: 99, background: 'color-mix(in srgb, var(--accentOnDeep) 16%, transparent)', border: '1px solid color-mix(in srgb, var(--accentOnDeep) 35%, transparent)', fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 11, color: 'var(--accentOnDeep)' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 12px', borderRadius: 99, background: 'color-mix(in srgb, var(--accentOnDeep) 16%, transparent)', border: '1px solid color-mix(in srgb, var(--accentOnDeep) 35%, transparent)', fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 12.5, color: 'var(--accentOnDeep)' }}>
               ☀️ Sommerruter · 22. juni–16. aug
             </span>
           </div>
@@ -231,14 +231,14 @@ export function ResultsScreen({ from, to, selectedDate, onSelectDate, animate, t
           <div style={{ marginTop: 30, padding: 36, borderRadius: 'var(--rad)', background: 'var(--surface)', border: '1px dashed var(--line)', textAlign: 'center' }}>
             <Icon name="anchor" size={32} color="var(--inkDim)" />
             <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 14, color: 'var(--inkDim)', marginTop: 12 }}>{isToday ? 'Ingen flere avganger i dag' : 'Ingen avganger på valgt dag'}</div>
-            <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 500, fontSize: 12, color: 'var(--inkDim)', marginTop: 4, opacity: 0.8 }}>Prøv en annen dag eller rute.</div>
+            <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 500, fontSize: 13, color: 'var(--inkDim)', marginTop: 4, opacity: 0.8 }}>Prøv en annen dag eller rute.</div>
           </div>
         ) : trips.map((trip, i) => {
           const isPast = isToday && tidTilMin(trip.avgang) < nowMins;
           const isNext = isToday && i === firstUpcomingIndex;
           const cd = isNext ? minsUntil(trip.dato, trip.avgang) : null;
           return (
-            <div key={trip.rundturId + i} ref={isNext ? firstUpcomingRef : undefined} style={{ opacity: isPast ? 0.5 : 1, transition: 'opacity 0.2s' }}>
+            <div key={trip.rundturId + i} ref={isNext ? firstUpcomingRef : undefined} style={{ opacity: isPast ? 0.6 : 1, transition: 'opacity 0.2s' }}>
               <TripCard trip={trip} isNext={isNext} countdown={cd} onClick={() => onOpenTrip(trip)} />
             </div>
           );

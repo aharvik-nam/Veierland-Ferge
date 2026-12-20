@@ -208,7 +208,7 @@ export function WeatherSheet({ open, animate, preloaded, onClose }: WeatherSheet
               <div style={{ position: 'relative', height: 150, borderRadius: 'var(--radSm)', overflow: 'hidden' }}>
                 <WeatherAnim code={curCode} animate={animate} />
                 <div style={{ position: 'absolute', left: 18, bottom: 14, zIndex: 2 }}>
-                  <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 11, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.85)' }}>Tenvik kai · nå</div>
+                  <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 12.5, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.85)' }}>Tenvik kai · nå</div>
                   <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
                     <span style={{ fontFamily: 'var(--num)', fontSize: 46, color: '#fff', lineHeight: 1, textShadow: '0 2px 12px rgba(0,0,0,0.3)' }}>{Math.round(curDetails.air_temperature)}°</span>
                     <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 14, color: 'rgba(255,255,255,0.9)' }}>{WEATHER_LABEL[curCode]}</span>
@@ -225,7 +225,7 @@ export function WeatherSheet({ open, animate, preloaded, onClose }: WeatherSheet
                 ].map((c, i) => (
                   <div key={i} style={{ flex: 1, padding: '10px 8px', borderRadius: 'var(--radSm)', background: 'var(--surfaceAlt)', border: '1px solid var(--line)', textAlign: 'center' }}>
                     <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 15, color: 'var(--ink)' }}>{c.val}</div>
-                    <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 9, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--inkDim)', marginTop: 2 }}>{c.lbl}</div>
+                    <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 11, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--inkDim)', marginTop: 2 }}>{c.lbl}</div>
                   </div>
                 ))}
               </div>
@@ -233,7 +233,7 @@ export function WeatherSheet({ open, animate, preloaded, onClose }: WeatherSheet
               {/* Hourly strip */}
               {hourly.length > 0 && (
                 <div style={{ marginTop: 16 }}>
-                  <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 11, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--inkDim)', marginBottom: 8 }}>Neste timer</div>
+                  <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 12.5, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--inkDim)', marginBottom: 8 }}>Neste timer</div>
                   <div style={{ display: 'flex', gap: 6, overflowX: 'auto', scrollbarWidth: 'none', paddingBottom: 2 }}>
                     {hourly.map((e, i) => {
                       const d = osloDate(e.time);
@@ -241,7 +241,7 @@ export function WeatherSheet({ open, animate, preloaded, onClose }: WeatherSheet
                       const wp = weatherProps(c);
                       return (
                         <div key={i} style={{ flexShrink: 0, width: 62, padding: '10px 4px', borderRadius: 'var(--radSm)', background: 'var(--surfaceAlt)', border: '1px solid var(--line)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5 }}>
-                          <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 10.5, color: 'var(--inkDim)' }}>{String(d.getHours()).padStart(2, '0')}</span>
+                          <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 12, color: 'var(--inkDim)' }}>{String(d.getHours()).padStart(2, '0')}</span>
                           <Icon name={wp.name} size={18} color="var(--ink)" stroke={1.8} />
                           <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 13, color: 'var(--ink)' }}>{Math.round(e.data.instant.details.air_temperature)}°</span>
                         </div>
@@ -254,7 +254,7 @@ export function WeatherSheet({ open, animate, preloaded, onClose }: WeatherSheet
               {/* 3-day forecast */}
               {days.length > 0 && (
                 <div style={{ marginTop: 16 }}>
-                  <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 11, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--inkDim)', marginBottom: 8 }}>Neste 3 dager</div>
+                  <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 12.5, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--inkDim)', marginBottom: 8 }}>Neste 3 dager</div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                     {days.map(day => (
                       <div key={day.ds} style={{ position: 'relative', borderRadius: 'var(--radSm)', overflow: 'hidden', border: '1px solid var(--line)' }}>
@@ -264,15 +264,15 @@ export function WeatherSheet({ open, animate, preloaded, onClose }: WeatherSheet
                         <div style={{ position: 'relative', zIndex: 2, display: 'flex', alignItems: 'center', gap: 12, padding: '13px 15px', background: 'linear-gradient(90deg, var(--surface) 35%, transparent 130%)' }}>
                           <div style={{ width: 84, flexShrink: 0 }}>
                             <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 14, color: 'var(--ink)' }}>{day.label}</div>
-                            <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 10.5, color: 'var(--inkDim)' }}>{day.dateLabel}</div>
+                            <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 12, color: 'var(--inkDim)' }}>{day.dateLabel}</div>
                           </div>
                           <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 10 }}>
                             <span style={{ fontFamily: 'var(--num)', fontSize: 23, color: 'var(--ink)' }}>{day.max}°</span>
                             <span style={{ fontFamily: 'var(--num)', fontSize: 16, color: 'var(--inkDim)' }}>{day.min}°</span>
                           </div>
                           <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                            <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 11.5, color: 'var(--ink)' }}>{day.precip > 0 ? `${day.precip} mm` : 'Oppholdsvær'}</div>
-                            <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 500, fontSize: 10.5, color: 'var(--inkDim)', marginTop: 1 }}>{day.wind} m/s vind</div>
+                            <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 12.5, color: 'var(--ink)' }}>{day.precip > 0 ? `${day.precip} mm` : 'Oppholdsvær'}</div>
+                            <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 500, fontSize: 12, color: 'var(--inkDim)', marginTop: 1 }}>{day.wind} m/s vind</div>
                           </div>
                         </div>
                       </div>
@@ -281,7 +281,7 @@ export function WeatherSheet({ open, animate, preloaded, onClose }: WeatherSheet
                 </div>
               )}
 
-              <div style={{ marginTop: 14, textAlign: 'center', fontFamily: "'Space Grotesk', sans-serif", fontWeight: 500, fontSize: 10.5, color: 'var(--inkDim)', opacity: 0.8 }}>
+              <div style={{ marginTop: 14, textAlign: 'center', fontFamily: "'Space Grotesk', sans-serif", fontWeight: 500, fontSize: 12, color: 'var(--inkDim)', opacity: 0.8 }}>
                 Værdata fra MET Norge (yr.no)
               </div>
             </>

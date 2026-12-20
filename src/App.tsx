@@ -50,7 +50,7 @@ function SettingsSheet({ open, theme, style: stylePref, animate, onTheme, onStyl
       <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, maxWidth: 560, margin: '0 auto', maxHeight: '90dvh', overflowY: 'auto', background: 'var(--surface)', borderTopLeftRadius: 30, borderTopRightRadius: 30, padding: '14px 20px calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 24px)', transform: open ? 'translateY(0)' : 'translateY(110%)', transition: 'transform 0.34s cubic-bezier(0.22,1,0.36,1)' }}>
         <div style={{ width: 42, height: 5, borderRadius: 99, background: 'var(--line)', margin: '0 auto 20px' }} />
 
-        <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--inkDim)', marginBottom: 10 }}>Fargetema</div>
+        <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 12.5, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--inkDim)', marginBottom: 10 }}>Fargetema</div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 20 }}>
           {themeKeys.map(k => {
             const th = THEMES[k];
@@ -68,7 +68,7 @@ function SettingsSheet({ open, theme, style: stylePref, animate, onTheme, onStyl
           })}
         </div>
 
-        <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--inkDim)', marginBottom: 10 }}>Visuell stil</div>
+        <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 12.5, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--inkDim)', marginBottom: 10 }}>Visuell stil</div>
         <div style={{ display: 'flex', gap: 8, marginBottom: 20 }}>
           {styleKeys.map(k => {
             const on = k === stylePref;
@@ -94,7 +94,7 @@ function SettingsSheet({ open, theme, style: stylePref, animate, onTheme, onStyl
           <Icon name="chevronRight" size={17} color="var(--inkDim)" stroke={2} />
         </button>
 
-        <div style={{ marginTop: 18, fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--inkDim)', marginBottom: 8 }}>Om appen</div>
+        <div style={{ marginTop: 18, fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 12.5, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--inkDim)', marginBottom: 8 }}>Om appen</div>
         <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 500, fontSize: 12.5, color: 'var(--inkDim)', lineHeight: 1.5 }}>
           Uoffisiell app, ikke tilknyttet Jutøya AS eller Veierland Velforening. Rutetider fra veierland.org – sjekk alltid med fergen ved tvil (918 88 219). Fergeposisjon fra BarentsWatch/Kystverket, vær fra Meteorologisk institutt.
         </div>
@@ -137,7 +137,7 @@ function TabBar({ active, onSelect }: { active: Tab; onSelect: (t: Tab) => void 
             <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 52, height: 28, borderRadius: 99, background: on ? 'color-mix(in srgb, var(--accentOnDeep) 18%, transparent)' : 'transparent', transition: 'background 0.2s' }}>
               <Icon name={t.icon} size={20} color={on ? 'var(--accentOnDeep)' : 'var(--onDeepDim)'} stroke={on ? 2.3 : 2} />
             </span>
-            <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: on ? 700 : 600, fontSize: 11.5, color: on ? 'var(--onDeep)' : 'var(--onDeepDim)' }}>{t.label}</span>
+            <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: on ? 700 : 600, fontSize: 12.5, color: on ? 'var(--onDeep)' : 'var(--onDeepDim)' }}>{t.label}</span>
           </button>
         );
       })}

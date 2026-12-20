@@ -135,7 +135,7 @@ export function TimetableScreen({ from, animate, texture, onOpenSettings }: Time
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, position: 'relative', zIndex: 2 }}>
           <div style={{ flex: 1 }}>
             <div style={{ fontFamily: 'var(--num)', fontSize: 28, color: 'var(--onDeep)', lineHeight: 1 }}>Rutetabell</div>
-            <Label color="var(--onDeepDim)" style={{ fontSize: 9.5, display: 'block', marginTop: 6 }}>{ses.etikett}</Label>
+            <Label color="var(--onDeepDim)" style={{ fontSize: 13, display: 'block', marginTop: 6 }}>{ses.etikett}</Label>
           </div>
           <button onClick={onOpenSettings} aria-label="Innstillinger" style={{ width: 40, height: 40, borderRadius: 99, background: 'rgba(255,255,255,0.10)', border: '1px solid rgba(255,255,255,0.14)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
             <Icon name="settings" size={18} color="var(--onDeep)" stroke={1.9} />
@@ -153,7 +153,7 @@ export function TimetableScreen({ from, animate, texture, onOpenSettings }: Time
         <div style={{ marginTop: 2, borderRadius: 'var(--rad)', background: 'var(--surface)', overflow: 'hidden', boxShadow: '0 16px 40px -24px rgba(0,0,0,0.6)' }}>
           <div style={{ display: 'grid', gridTemplateColumns: `repeat(${cols.length}, 1fr)`, padding: '12px 14px 10px', borderBottom: '1px solid var(--line)' }}>
             {cols.map(c => (
-              <div key={c.label} style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 11, letterSpacing: '0.04em', color: c.bus ? 'var(--inkDim)' : 'var(--ink)', textAlign: 'center', whiteSpace: 'nowrap' }}>{c.label}</div>
+              <div key={c.label} style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 12.5, letterSpacing: '0.04em', color: c.bus ? 'var(--inkDim)' : 'var(--ink)', textAlign: 'center', whiteSpace: 'nowrap' }}>{c.label}</div>
             ))}
           </div>
           {rows.length === 0 ? (
@@ -163,7 +163,7 @@ export function TimetableScreen({ from, animate, texture, onOpenSettings }: Time
             const isNext = i === nextIndex;
             const booking = r.tur.bestilling != null;
             return (
-              <div key={r.tur.id} style={{ display: 'grid', gridTemplateColumns: `repeat(${cols.length}, 1fr)`, alignItems: 'center', padding: '9px 14px', borderTop: i === 0 ? 'none' : '1px solid var(--line)', background: isNext ? 'color-mix(in srgb, var(--accent) 14%, var(--surface))' : 'transparent', boxShadow: isNext ? 'inset 3px 0 0 var(--accent)' : 'none', opacity: past ? 0.45 : 1 }}>
+              <div key={r.tur.id} style={{ display: 'grid', gridTemplateColumns: `repeat(${cols.length}, 1fr)`, alignItems: 'center', padding: '9px 14px', borderTop: i === 0 ? 'none' : '1px solid var(--line)', background: isNext ? 'color-mix(in srgb, var(--accent) 14%, var(--surface))' : 'transparent', boxShadow: isNext ? 'inset 3px 0 0 var(--accent)' : 'none', opacity: past ? 0.6 : 1 }}>
                 {cols.map((c, ci) => {
                   const t = c.get(r.tur);
                   const red = !!t && (booking || (c.engo && r.tur.rodEngo));

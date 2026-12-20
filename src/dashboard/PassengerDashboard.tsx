@@ -24,7 +24,7 @@ function StopChips({ label, stops, selected, role, onPick }: { label: string; st
   const on = role === 'from' ? 'var(--accent2)' : 'var(--accentOnDeep)';
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-      <span style={{ width: 34, flexShrink: 0, fontFamily: font, fontWeight: 700, fontSize: 12, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--onDeepDim)' }}>{label}</span>
+      <span style={{ width: 34, flexShrink: 0, fontFamily: font, fontWeight: 700, fontSize: 13, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--onDeepDim)' }}>{label}</span>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
         {stops.map(s => {
           const sel = s === selected;
@@ -46,7 +46,7 @@ function Badge({ children, tone }: { children: React.ReactNode; tone: 'accent' |
     warn: { background: 'color-mix(in srgb, var(--warn) 26%, transparent)', color: 'color-mix(in srgb, var(--warn) 50%, white)' },
     dim: { background: 'rgba(255,255,255,0.08)', color: 'var(--onDeepDim)' },
   };
-  return <span style={{ flexShrink: 0, padding: '4px 10px', borderRadius: 99, fontFamily: font, fontWeight: 700, fontSize: 12, whiteSpace: 'nowrap', ...styles[tone] }}>{children}</span>;
+  return <span style={{ flexShrink: 0, padding: '4px 10px', borderRadius: 99, fontFamily: font, fontWeight: 700, fontSize: 13, whiteSpace: 'nowrap', ...styles[tone] }}>{children}</span>;
 }
 
 // Søket: fra, til og dag, og avgangene den dagen
@@ -89,7 +89,7 @@ function SearchCard({ from, to, onChooseStop, onSwap, onOpenTrip, style }: {
         </button>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 14, overflowX: 'auto', paddingBottom: 2 }}>
-        <span style={{ width: 34, flexShrink: 0, fontFamily: font, fontWeight: 700, fontSize: 12, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--onDeepDim)' }}>Dag</span>
+        <span style={{ width: 34, flexShrink: 0, fontFamily: font, fontWeight: 700, fontSize: 13, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--onDeepDim)' }}>Dag</span>
         {days.map((d, i) => {
           const ds = ymd(d);
           return <button key={ds} onClick={() => setDate(ds)} style={dayChip(ds === day)}>{i === 0 ? 'I dag' : i === 1 ? 'I morgen' : `${SHORT_DAYS[d.getDay()]} ${d.getDate()}.${d.getMonth() + 1}`}</button>;
@@ -101,8 +101,8 @@ function SearchCard({ from, to, onChooseStop, onSwap, onOpenTrip, style }: {
 
       <div style={{ height: 1, background: 'rgba(255,255,255,0.10)', margin: '14px -18px 0' }} />
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '12px 6px 6px' }}>
-        <Label style={{ fontSize: 10 }}>{stopsMap[from]} → {stopsMap[to]} · {dagEtikett(day, naa())}</Label>
-        <span style={{ fontFamily: font, fontSize: 12, color: 'var(--onDeepDim)' }}>{trips.length} avganger</span>
+        <Label style={{ fontSize: 13 }}>{stopsMap[from]} → {stopsMap[to]} · {dagEtikett(day, naa())}</Label>
+        <span style={{ fontFamily: font, fontSize: 13, color: 'var(--onDeepDim)' }}>{trips.length} avganger</span>
       </div>
       <div ref={list} style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
         {trips.map(t => {
@@ -113,11 +113,11 @@ function SearchCard({ from, to, onChooseStop, onSwap, onOpenTrip, style }: {
           const engo = t.varsler.some(w => w.type === 'engo');
           const delay = isToday && (isNext || (past && mins >= -15)) ? forsinkelse(f, t) : null;
           return (
-            <button key={t.rundturId} ref={isNext ? nextRow : undefined} onClick={() => onOpenTrip(t)} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 14, padding: isNext ? '14px 12px' : '10px 12px', marginBottom: 2, borderRadius: 14, border: 'none', cursor: 'pointer', textAlign: 'left', background: isNext ? 'color-mix(in srgb, var(--accentOnDeep) 15%, transparent)' : 'transparent', opacity: past && !delay ? 0.4 : 1 }}>
+            <button key={t.rundturId} ref={isNext ? nextRow : undefined} onClick={() => onOpenTrip(t)} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 14, padding: isNext ? '14px 12px' : '10px 12px', marginBottom: 2, borderRadius: 14, border: 'none', cursor: 'pointer', textAlign: 'left', background: isNext ? 'color-mix(in srgb, var(--accentOnDeep) 15%, transparent)' : 'transparent', opacity: past && !delay ? 0.6 : 1 }}>
               <NumTime size={isNext ? 40 : 30} color="var(--onDeep)" style={{ width: isNext ? 98 : 74, flexShrink: 0 }}>{t.avgang}</NumTime>
               <span style={{ minWidth: 0 }}>
                 <span style={{ display: 'block', fontFamily: font, fontWeight: 700, fontSize: 14.5, color: 'var(--onDeep)', whiteSpace: 'nowrap' }}>fremme {t.ankomst}</span>
-                <span style={{ display: 'block', fontFamily: font, fontSize: 12, color: 'var(--onDeepDim)', marginTop: 2, whiteSpace: 'nowrap' }}>{viaLabel(t)} · {t.minutter} min</span>
+                <span style={{ display: 'block', fontFamily: font, fontSize: 13, color: 'var(--onDeepDim)', marginTop: 2, whiteSpace: 'nowrap' }}>{viaLabel(t)} · {t.minutter} min</span>
               </span>
               <span style={{ flex: 1 }} />
               {delay ? <Badge tone="warn">{forsinkelseTekst(delay).short}</Badge> : isNext ? <Badge tone="accent">om {fmtCountdown(mins)}</Badge> : null}
@@ -148,7 +148,7 @@ export function PassengerDashboard({ from, to, weather, conditions, onChooseStop
 
   const info = (
     <Card style={{ gridArea: 'i', gap: 8, overflowY: 'auto', maxHeight: portrait ? undefined : 230 }}>
-      <Label style={{ fontSize: 10 }}>Verdt å vite</Label>
+      <Label style={{ fontSize: 13 }}>Verdt å vite</Label>
       {alerts.map(a => <React.Fragment key={a.title}><AlertPill a={a} /></React.Fragment>)}
       {notices.map(n => <React.Fragment key={n.id}><Notice text={n.text} tone={n.type === 'warning' ? 'warning' : 'info'} /></React.Fragment>)}
       <HumlaNotice date={now} variant="deep" />
@@ -162,12 +162,12 @@ export function PassengerDashboard({ from, to, weather, conditions, onChooseStop
         <CompassMark size={36} color="var(--onDeep)" />
         <div>
           <div style={{ fontFamily: 'var(--num)', fontSize: 30, lineHeight: 1, color: 'var(--onDeep)' }}>Veierland</div>
-          <Label style={{ fontSize: 9.5 }}>{sesong(rutedata(), ymd(now)).ferge} · ferge</Label>
+          <Label style={{ fontSize: 13 }}>{sesong(rutedata(), ymd(now)).ferge} · ferge</Label>
         </div>
         <div style={{ flex: 1 }} />
         <div style={{ textAlign: 'right' }}>
           <NumTime size={30} color="var(--onDeep)">{now.toTimeString().slice(0, 5)}</NumTime>
-          <div style={{ fontFamily: font, fontSize: 11.5, color: 'var(--onDeepDim)', marginTop: 2 }}>{dateLine(now)}</div>
+          <div style={{ fontFamily: font, fontSize: 12.5, color: 'var(--onDeepDim)', marginTop: 2 }}>{dateLine(now)}</div>
         </div>
         <WeatherChip weather={weather} onClick={onOpenWeather} />
         <button onClick={onOpenSettings} aria-label="Innstillinger" style={round}><Icon name="settings" size={18} color="var(--onDeep)" /></button>

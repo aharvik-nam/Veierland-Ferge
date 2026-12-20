@@ -76,14 +76,14 @@ export function DetailScreen({ trip, from: _from, animate, texture, onBack, tick
         </div>
         <div style={{ position: 'relative', zIndex: 2, display: 'flex', alignItems: 'flex-end', gap: 8 }}>
           <div style={{ flexShrink: 0 }}>
-            <Label color="var(--onDeepDim)" style={{ fontSize: 10 }}>{stopShort[trip.fra]}</Label>
+            <Label color="var(--onDeepDim)" style={{ fontSize: 13 }}>{stopShort[trip.fra]}</Label>
             <NumTime size={40} color="var(--onDeep)" style={{ display: 'block', marginTop: 2 }}>{trip.avgang}</NumTime>
           </div>
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', paddingBottom: 8 }}>
             <Icon name="arrowRight" size={20} color="var(--onDeepDim)" stroke={1.8} />
           </div>
           <div style={{ textAlign: 'right', flexShrink: 0 }}>
-            <Label color="var(--onDeepDim)" style={{ fontSize: 10 }}>{stopShort[endStop]}</Label>
+            <Label color="var(--onDeepDim)" style={{ fontSize: 13 }}>{stopShort[endStop]}</Label>
             <NumTime size={40} color="var(--onDeepDim)" style={{ display: 'block', marginTop: 2 }}>{trip.ankomst}</NumTime>
           </div>
         </div>

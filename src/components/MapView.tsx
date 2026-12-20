@@ -47,7 +47,7 @@ export function useVessels(enabled: boolean): { vessels: Vessel[]; error: boolea
 // Knapp oppå kartet: «Andre båter»
 export function VesselToggle({ on, count, error, onToggle }: { on: boolean; count: number; error: boolean; onToggle: () => void }) {
   return (
-    <button onClick={onToggle} aria-pressed={on} style={{ position: 'absolute', top: 10, left: 10, display: 'flex', alignItems: 'center', gap: 7, padding: '7px 12px', borderRadius: 99, cursor: 'pointer', background: on ? 'var(--accentOnDeep)' : 'color-mix(in srgb, var(--deep) 70%, transparent)', border: on ? 'none' : '1px solid rgba(255,255,255,0.18)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)', fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 12, color: on ? 'var(--deep)' : 'var(--onDeep)' }}>
+    <button onClick={onToggle} aria-pressed={on} style={{ position: 'absolute', top: 10, left: 10, display: 'flex', alignItems: 'center', gap: 7, padding: '7px 12px', borderRadius: 99, cursor: 'pointer', background: on ? 'var(--accentOnDeep)' : 'color-mix(in srgb, var(--deep) 70%, transparent)', border: on ? 'none' : '1px solid rgba(255,255,255,0.18)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)', fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 13, color: on ? 'var(--deep)' : 'var(--onDeep)' }}>
       <svg width="13" height="13" viewBox="-10 -10 20 20"><path d="M0,-8 L6,6 L0,3 L-6,6 Z" fill="currentColor" /></svg>
       {on ? (error ? 'Andre båter: ingen data' : count ? `Andre båter · ${count}` : 'Ingen andre båter i kartet nå') : 'Andre båter'}
     </button>
@@ -61,9 +61,9 @@ export function TimeCells({ times, style }: { times: TidsfeltTekst[]; style?: Re
     <div style={{ display: 'grid', gridTemplateColumns: times.length > 1 ? '1fr 1fr' : '1fr', gap: 8, ...style }}>
       {times.map(c => (
         <div key={c.label} style={{ minWidth: 0, padding: '9px 12px 10px', borderRadius: 'var(--radSm)', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.10)' }}>
-          <Label color="var(--onDeepDim)" style={{ fontSize: 9, letterSpacing: '0.12em' }}>{c.label}</Label>
+          <Label color="var(--onDeepDim)" style={{ fontSize: 13, letterSpacing: '0.08em' }}>{c.label}</Label>
           <div style={{ marginTop: 3, fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 22, color: 'var(--onDeep)', fontVariantNumeric: 'tabular-nums', lineHeight: 1.15 }}>{c.time}</div>
-          {c.sub && <div style={{ marginTop: 1, fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 11.5, color: c.late ? 'color-mix(in srgb, var(--warn) 55%, white)' : 'var(--onDeepDim)' }}>{c.sub}</div>}
+          {c.sub && <div style={{ marginTop: 1, fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 12.5, color: c.late ? 'color-mix(in srgb, var(--warn) 55%, white)' : 'var(--onDeepDim)' }}>{c.sub}</div>}
         </div>
       ))}
     </div>

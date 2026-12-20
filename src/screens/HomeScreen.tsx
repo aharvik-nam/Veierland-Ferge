@@ -50,7 +50,7 @@ function PlanCalendar({ open, selected, onSelect, onClose }: { open: boolean; se
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4, marginBottom: 6 }}>
           {['Ma','Ti','On','To','Fr','Lø','Sø'].map(wd => (
-            <div key={wd} style={{ textAlign: 'center', fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 10.5, letterSpacing: '0.08em', color: 'var(--inkDim)', textTransform: 'uppercase' }}>{wd}</div>
+            <div key={wd} style={{ textAlign: 'center', fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 12, letterSpacing: '0.08em', color: 'var(--inkDim)', textTransform: 'uppercase' }}>{wd}</div>
           ))}
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4 }}>
@@ -133,7 +133,7 @@ export function HomeScreen({ from, to, weather, animate, texture, onEditFrom, on
             <CompassMark size={34} color="var(--onDeep)" opacity={0.85} />
             <div>
               <div style={{ fontFamily: 'var(--num)', fontSize: 25, color: 'var(--onDeep)', lineHeight: 0.9 }}>Veierland</div>
-              <Label color="var(--onDeepDim)" style={{ fontSize: 9.5 }}>{sesong(rutedata(), ymd(getOsloDate())).ferge} · Ferge</Label>
+              <Label color="var(--onDeepDim)" style={{ fontSize: 13 }}>{sesong(rutedata(), ymd(getOsloDate())).ferge} · Ferge</Label>
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -192,7 +192,7 @@ export function HomeScreen({ from, to, weather, animate, texture, onEditFrom, on
             <CompassMark size={34} color="var(--onDeep)" opacity={0.85} />
             <div style={{ textAlign: 'left' }}>
               <div style={{ fontFamily: 'var(--num)', fontSize: 25, color: 'var(--onDeep)', lineHeight: 0.9 }}>Veierland</div>
-              <Label color="var(--onDeepDim)" style={{ fontSize: 9.5 }}>{sesong(rutedata(), ymd(getOsloDate())).ferge} · Ferge</Label>
+              <Label color="var(--onDeepDim)" style={{ fontSize: 13 }}>{sesong(rutedata(), ymd(getOsloDate())).ferge} · Ferge</Label>
             </div>
           </button>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -241,7 +241,7 @@ export function HomeScreen({ from, to, weather, animate, texture, onEditFrom, on
               <button onClick={() => onOpenTrip(dep)} style={{ display: 'block', width: '100%', textAlign: 'left', background: 'transparent', border: 'none', padding: 0, cursor: 'pointer', position: 'relative', zIndex: 2 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <Label color="var(--onDeepDim)">Neste avgang</Label>
-                  <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 12, color: 'var(--onDeep)', padding: '4px 11px', borderRadius: 99, background: 'rgba(255,255,255,0.10)' }}>{dagEtikett(dep.dato, nu)}</span>
+                  <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 13, color: 'var(--onDeep)', padding: '4px 11px', borderRadius: 99, background: 'rgba(255,255,255,0.10)' }}>{dagEtikett(dep.dato, nu)}</span>
                 </div>
                 <div style={{ marginTop: 6, display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
                   <NumTime size={64} color="var(--onDeep)">{dep.avgang}</NumTime>
@@ -308,7 +308,7 @@ export function HomeScreen({ from, to, weather, animate, texture, onEditFrom, on
         {/* de neste avgangene etter den store */}
         {later.length > 0 && (
           <div data-tour="mini-cards" style={{ marginTop: 12 }}>
-            <Label color="var(--onDeepDim)" style={{ fontSize: 10, paddingLeft: 4 }}>Deretter</Label>
+            <Label color="var(--onDeepDim)" style={{ fontSize: 13, paddingLeft: 4 }}>Deretter</Label>
             <div style={{ marginTop: 8, display: 'grid', gridTemplateColumns: `repeat(${later.length}, 1fr)`, gap: 8 }}>
               {later.map(trip => {
                 const cd = trip.dato === ymd(getOsloDate()) ? minsUntil(trip.dato, trip.avgang) : null;
@@ -321,7 +321,7 @@ export function HomeScreen({ from, to, weather, animate, texture, onEditFrom, on
                     style={{ textAlign: 'left', padding: '12px 12px 11px', borderRadius: 'var(--radSm)', background: 'rgba(255,255,255,0.07)', border: booking ? '1px solid color-mix(in srgb, var(--bad) 50%, transparent)' : '1px solid rgba(255,255,255,0.12)', cursor: 'pointer', minWidth: 0 }}
                   >
                     <NumTime size={28} color="var(--onDeep)">{trip.avgang}</NumTime>
-                    <div style={{ marginTop: 5, fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 12, color: booking ? 'var(--bad)' : 'var(--onDeepDim)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    <div style={{ marginTop: 5, fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 13, color: booking ? 'var(--bad)' : 'var(--onDeepDim)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       {booking ? 'Må bestilles' : sub}
                     </div>
                   </button>
