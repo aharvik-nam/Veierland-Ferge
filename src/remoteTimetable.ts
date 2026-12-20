@@ -22,7 +22,10 @@ function load(): RemoteTimetable | null {
   try {
     if (typeof localStorage === 'undefined') return null;
     const parsed = JSON.parse(localStorage.getItem(KEY) || 'null');
-    return isValid(parsed) ? parsed : null;
+    // En kopi som er eldre enn selve appen (lagret av en tidligere versjon) er utdatert: bruk de innebygde
+    // rutetidene til nye er hentet. Ellers ville f.eks. Tangen se åpen ut mens Humla bare går til Albykilen.
+    if (!isValid(parsed) || !(parsed.generated >= __BUILD_TIME__)) return null;
+    return parsed;
   } catch { return null; }
 }
 

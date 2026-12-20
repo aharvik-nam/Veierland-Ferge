@@ -4,6 +4,7 @@ import { isNative, API_BASE } from './platform';
 import { THEMES, themeVars, velgTema } from './theme';
 import { ymd, getOsloDate, stopKind } from './ferryData';
 import { kaier, type Reise } from './ruter';
+import { apneKaier } from './apneKaier';
 import { rutedata } from './ruter/kilde';
 import { NesteScreen, retning, type Retning } from './screens/NesteScreen';
 import { DetailScreen } from './screens/DetailScreen';
@@ -123,11 +124,7 @@ const STOP_IDS: StopId[] = ['buss_tbg', 'tenvik', 'vestgarden', 'albykilen', 'en
 function savedStop(key: string, fallback: StopId): StopId {
   let v: string | null = null;
   try { v = localStorage.getItem(key); } catch { /* privat modus */ }
-  if (!v || !STOP_IDS.includes(v as StopId)) return fallback;
-  // En kai som ikke anløpes nå byttes med den som gjør det: øy for øy, ellers Tenvik
-  const s = v as StopId, aktive = kaier(rutedata(), ymd(getOsloDate()));
-  if (stopKind[s] === 'buss' || aktive.includes(s)) return s;
-  return stopKind[s] === 'øy' ? aktive.find(k => stopKind[k] === 'øy') ?? 'tenvik' : 'tenvik';
+  return v && STOP_IDS.includes(v as StopId) ? v as StopId : fallback;
 }
 
 type Tab = 'neste' | 'timetable';
@@ -167,8 +164,14 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>('neste');
   const [prevScreen, setPrevScreen] = useState<Screen>('neste');
   // Husk siste valgte strekning; Vestgården byttes ut mens den ikke anløpes
-  const [from, setFrom] = useState<StopId>(() => savedStop('routeFrom', 'tenvik'));
-  const [to, setTo] = useState<StopId>(() => savedStop('routeTo', kaier(rutedata(), ymd(getOsloDate())).find(k => stopKind[k] === 'øy') ?? 'tangen'));
+  const [start] = useState(() => {
+    const aktive = kaier(rutedata(), ymd(getOsloDate()));
+    return apneKaier(savedStop('routeFrom', 'tenvik'), savedStop('routeTo', aktive.find(k => stopKind[k] === 'øy') ?? 'tangen'), aktive);
+  });
+  const [from, setFrom] = useState<StopId>(start[0]);
+  const [to, setTo] = useState<StopId>(start[1]);
+  const ruteRef = useRef<[StopId, StopId]>(start);
+  ruteRef.current = [from, to];
   useEffect(() => {
     try { localStorage.setItem('routeFrom', from); localStorage.setItem('routeTo', to); } catch { /* privat modus */ }
   }, [from, to]);
@@ -204,9 +207,14 @@ export default function App() {
   }, []);
 
   // Hent nyeste rutetider fra serveren ved oppstart og når appen åpnes igjen
+  // Når nye rutetider kommer inn, kan en valgt kai ha blitt stengt (f.eks. Tangen mens Humla går til Albykilen)
   useEffect(() => {
-    refreshTimetable(true);
-    const onVisible = () => { if (document.visibilityState === 'visible') refreshTimetable(); };
+    const oppdater = () => {
+      const [f, t] = apneKaier(ruteRef.current[0], ruteRef.current[1], kaier(rutedata(), ymd(getOsloDate())));
+      setFrom(f); setTo(t);
+    };
+    refreshTimetable(true).then(oppdater);
+    const onVisible = () => { if (document.visibilityState === 'visible') refreshTimetable().then(oppdater); };
     document.addEventListener('visibilitychange', onVisible);
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, []);
