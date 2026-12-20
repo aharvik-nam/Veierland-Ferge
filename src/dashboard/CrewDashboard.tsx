@@ -17,11 +17,12 @@ import { LEVEL_NIGHT, LEVEL_TEXT, levelColor, windLevel, waveLevel, rainLevel, f
 
 export type NightMode = 'auto' | 'dag' | 'natt';
 
-// Nattfarger: rødt på svart, samme variabler som resten av appen
+// Nattfarger: rødt på svart, samme variabler som resten av appen. Teksten er klar rød (7,3:1 mot bakgrunnen,
+// dempet tekst 5:1) så den leses i mørket uten å blende; flater og kanter er røde i stedet for grå.
 export const NIGHT_VARS: Record<string, string> = {
-  '--deep': '#070303', '--deep2': '#140707', '--onDeep': '#d4513f', '--onDeepDim': 'rgba(212,81,63,0.72)',
-  '--accentOnDeep': '#e36450', '--accent2': '#8f3226', '--warn': '#c4472f', '--bad': '#c4472f',
-  '--alertBg': 'rgba(212,81,63,0.14)', '--alertFg': '#e36450',
+  '--deep': '#070303', '--deep2': '#140707', '--onDeep': '#ff6b52', '--onDeepDim': 'rgba(255,107,82,0.82)',
+  '--accentOnDeep': '#ff8a70', '--accent2': '#e0563f', '--warn': '#ff5a40', '--bad': '#ff5a40',
+  '--alertBg': 'rgba(255,107,82,0.16)', '--alertFg': '#ff8a70', '--glassRgb': '255,107,82',
   // fargeskalaen for vær og sjø blir røde nyanser, fra dempet (normalt) til klart (ekstremt)
   ...Object.fromEntries(LEVEL_NIGHT.map((c, i) => [`--sev${i}`, c])),
 };
