@@ -144,7 +144,7 @@ Brukeren har bestemt hva som er viktigst på hver side.
 
 Les `references/publisering.md`. Det viktigste:
 
-- Workflowen «Bygg og last opp app» startes **bare manuelt**. Claude får 403 ved forsøk på å starte den. Be brukeren gå til GitHub → Actions → «Bygg og last opp app» → **Run workflow**, velge `main` og plattform.
+- Workflowen «Bygg og last opp app» startes manuelt (`workflow_dispatch`). Claude kan starte den med `gh api -X POST repos/aharvik-nam/Veierland-Ferge/actions/workflows/app-release.yml/dispatches -f ref=main -f 'inputs[platform]=begge'` (eller `ios`/`android`). Gir det 403, be brukeren gå til GitHub → Actions → «Bygg og last opp app» → **Run workflow**.
 - «Re-run jobs» på en gammel kjøring bruker den gamle koden. Sjekk at `head_sha` i kjøringen er nyeste `main` før du leser feilen.
 - Versjonen kommer fra `version` i `package.json`. Byggnummeret er kjøringens nummer, så det øker av seg selv.
 - Er det bare rutetidene som er endret, trengs det ikke noe nytt bygg.
