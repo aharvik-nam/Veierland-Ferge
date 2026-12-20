@@ -3,12 +3,13 @@ import { Label } from './Atoms';
 import { stopCoords, stopsMap } from '../ferryData';
 import { MAP_VIEW, toMap, LAND_PATH, ROUTE, ROUTE_ALBYKILEN, LABELS } from '../map/kart';
 import { API_BASE } from '../platform';
-import type { TimeCell } from '../mapTimes';
+import { I_FART_KNOP, type Posisjon } from '../ferga';
+import type { TidsfeltTekst } from './fergaTekst';
 import type { StopId } from '../types';
 
 // Selve fergekartet (SVG i meter, nord opp), brukt både i kartarket og på dashbordene for store skjermer.
 
-export interface MapPos { lat: number; lng: number; sog: number | null; cog: number | null; heading: number | null; time: string | null }
+export type MapPos = Posisjon;
 
 export interface Vessel {
   mmsi: number; name: string; kind: string;
@@ -54,7 +55,7 @@ export function VesselToggle({ on, count, error, onToggle }: { on: boolean; coun
 }
 
 // To felt over kartet: «Gikk fra Tenvik 10:07» og «Ankommer Tangen ca. 10:25»
-export function TimeCells({ times, style }: { times: TimeCell[]; style?: React.CSSProperties }) {
+export function TimeCells({ times, style }: { times: TidsfeltTekst[]; style?: React.CSSProperties }) {
   if (!times.length) return null;
   return (
     <div style={{ display: 'grid', gridTemplateColumns: times.length > 1 ? '1fr 1fr' : '1fr', gap: 8, ...style }}>
@@ -122,8 +123,8 @@ export function MapSvg({ pos, trail = [], tags, highlight = null, kaier, vessels
 }) {
   const ferry = pos ? toMap(pos.lat, pos.lng) : null;
   const inView = ferry != null && ferry.x >= 0 && ferry.y >= 0 && ferry.x <= MAP_VIEW.width && ferry.y <= MAP_VIEW.height;
-  const moving = pos?.sog != null && pos.sog >= 1.5;
-  const course = pos ? pos.cog ?? pos.heading : null;
+  const moving = pos?.fart != null && pos.fart >= I_FART_KNOP;
+  const course = pos ? pos.kurs : null;
   const line = trail.map(([lat, lng]) => toMap(lat, lng));
   const halo = { stroke: SEA, strokeWidth: 3, paintOrder: 'stroke' as const, vectorEffect: 'non-scaling-stroke' as const };
 

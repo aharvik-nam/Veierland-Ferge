@@ -1,36 +1,35 @@
 import React, { useEffect, useState } from 'react';
 import { Label } from './Atoms';
 import { Icon } from './Icons';
-import { useLiveTrack } from '../liveDelay';
-import { mapTimes } from '../mapTimes';
-import { MapSvg, TimeCells, VesselToggle, mapInView, useVessels, vesselsInView, type MapPos } from './MapView';
+import { kartTider, status, type FergaNaa } from '../ferga';
+import { alderTekst, statusTekst, tidsfeltTekst } from './fergaTekst';
+import { MapSvg, TimeCells, VesselToggle, mapInView, useVessels, vesselsInView } from './MapView';
 import type { StopId } from '../types';
 
 // Kart over fergeområdet i appens farger, med ferga der AIS sier den er.
 // Kartet er nord opp og i meter, så 1 enhet i SVG-en er 1 meter.
 
-export function FerryMap({ open, pos, title, target, ageText, note, highlight, kaier, onClose }: {
+// f: Ferga nå fra useFergaNaa i kortet som åpner kartet (med spor mens kartet er åpent)
+export function FerryMap({ open, f, note, highlight, kaier, onClose }: {
   open: boolean;
-  pos: MapPos;
-  title: string;
-  target: StopId | null; // kaia ferga er på vei mot
-
-  ageText: string;
+  f: FergaNaa;
   note: string | null;
   highlight: StopId | null;
   kaier: StopId[];
   onClose: () => void;
 }) {
-  const track = useLiveTrack(open);
+  const pos = f.posisjon!;
+  const st = status(f)!;
+  const title = statusTekst(st), ageText = alderTekst(st.alder).short;
   const [showOthers, setShowOthers] = useState(() => localStorage.getItem('visAndreBater') === '1');
   const others = useVessels(open && showOthers);
   const visible = vesselsInView(others.vessels);
   useEffect(() => { try { localStorage.setItem('visAndreBater', showOthers ? '1' : '0'); } catch { /* privat modus */ } }, [showOthers]);
   const inView = mapInView(pos);
-  const moving = pos.sog != null && pos.sog >= 1.5;
-  const times = mapTimes(track, pos, target);
+  const moving = st.tilstand === 'underveis';
+  const times = kartTider(f).map(tidsfeltTekst);
   // Kort tid ved kaia i kartet; ligger ferga ved samme kai som neste avgang, vises bare avgangen
-  const tags = new Map(times.map(c => [c.stop, c.tag]));
+  const tags = new Map(times.map(c => [c.kai, c.tag]));
 
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 85, pointerEvents: open ? 'auto' : 'none' }} aria-hidden={!open}>
@@ -40,7 +39,7 @@ export function FerryMap({ open, pos, title, target, ageText, note, highlight, k
           <div style={{ minWidth: 0 }}>
             <Label color="var(--onDeepDim)" style={{ fontSize: 9.5 }}>Ferga nå</Label>
             <div style={{ marginTop: 5, fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 18, color: 'var(--onDeep)', lineHeight: 1.25 }}>
-              {title}{moving && <span style={{ fontWeight: 600, fontSize: 14, color: 'var(--onDeepDim)' }}> · {pos.sog!.toFixed(0)} knop</span>}
+              {title}{moving && <span style={{ fontWeight: 600, fontSize: 14, color: 'var(--onDeepDim)' }}> · {pos.fart!.toFixed(0)} knop</span>}
             </div>
             <div style={{ marginTop: 4, display: 'flex', alignItems: 'center', gap: 5, fontFamily: "'Space Grotesk', sans-serif", fontWeight: 500, fontSize: 12, color: 'var(--onDeepDim)' }}>
               <Icon name="clock" size={12} color="currentColor" stroke={2} />AIS-posisjon {ageText.toLowerCase()}
@@ -54,7 +53,7 @@ export function FerryMap({ open, pos, title, target, ageText, note, highlight, k
         <TimeCells times={times} style={{ margin: '0 12px 10px' }} />
 
         <div style={{ position: 'relative', margin: '0 12px', borderRadius: 'var(--rad)', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.10)' }}>
-          <MapSvg pos={pos} trail={track?.trail} tags={tags} highlight={highlight} kaier={kaier} vessels={visible} />
+          <MapSvg pos={pos} trail={f.spor?.linje} tags={tags} highlight={highlight} kaier={kaier} vessels={visible} />
           <VesselToggle on={showOthers} count={visible.length} error={others.error} onToggle={() => setShowOthers(v => !v)} />
         </div>
 

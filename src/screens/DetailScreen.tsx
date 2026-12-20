@@ -5,7 +5,9 @@ import { minsUntil, fmtCountdown, stopShort, stopsMap, ymd, getOsloDate, parseYm
 import { dagEtikett, type Reise } from '../ruter';
 import { naa } from '../ruter/kilde';
 import { usePunctuality, tripPunctuality, delayText, departureLabel } from '../punctuality';
-import { useLiveTrack, liveDelay, needsLive } from '../liveDelay';
+import { forsinkelse, trengerSpor } from '../ferga';
+import { useFergaNaa } from '../ferga/kilde';
+import { forsinkelseTekst } from '../components/fergaTekst';
 import type { StopId } from '../types';
 
 function RouteTimeline({ trip, animate }: { trip: Reise; animate: boolean }) {
@@ -59,9 +61,9 @@ export function DetailScreen({ trip, from: _from, animate, texture, onBack, tick
   const engo = trip.varsler.find(w => w.type === 'engo');
   const endStop = trip.anlop[trip.anlop.length - 1].kai;
   const punct = tripPunctuality(usePunctuality(), trip);
-  const now = getOsloDate();
-  const nowMin = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
-  const delay = liveDelay(useLiveTrack(needsLive(trip, ymd(now), nowMin)), trip, nowMin);
+  const f = useFergaNaa(trengerSpor(trip, naa()));
+  const d = forsinkelse(f, trip);
+  const delay = d ? forsinkelseTekst(d) : null;
 
   return (
     <div style={{ minHeight: '100dvh', background: 'linear-gradient(180deg, var(--deep) 0%, var(--deep2) 55%, var(--deep) 100%)' }}>

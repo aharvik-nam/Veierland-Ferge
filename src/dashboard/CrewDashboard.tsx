@@ -1,15 +1,15 @@
 import React from 'react';
 import { Icon, weatherProps, type IconName } from '../components/Icons';
 import { NumTime, Label } from '../components/Atoms';
-import { useFerryPosition, ferryStatus } from '../components/FerryLive';
+import { nesteAnlop } from '../ferga';
+import { useFergaNaa } from '../ferga/kilde';
 import { stopsMap, fmtCountdown, ymd } from '../ferryData';
-import { kaier, sesong } from '../ruter';
+import { sesong } from '../ruter';
 import { rutedata } from '../ruter/kilde';
-import { upcomingCalls, hhmm } from '../mapTimes';
+import { hhmm } from '../components/fergaTekst';
 import { compass, osloHm, sunTimes, yrSymbolToCode, type Conditions } from './conditions';
 import { Card, MapCard, AlertPill, activeAlerts, useNow, useWakeLock, useWindowSize, dateLine, font } from './parts';
 import { LEVEL_NIGHT, LEVEL_TEXT, levelColor, windLevel, waveLevel, rainLevel, fogLevel, waterLevel, seaTempLevel, seaTempNormal, alertLevel, type Level } from './severity';
-import type { StopId } from '../types';
 
 // Fergedisplay for mannskapet. Det viktigste: hvor ferga er (stort kart), de neste anløpene, vind og vær,
 // og farevarsler. Laget for å stå fremme i styrhuset, med nattmodus (rødt og dempet, så nattsynet bevares)
@@ -46,13 +46,10 @@ function Tile({ label, value, sub, icon, level }: { label: string; value: React.
 
 // De neste anløpene i rekkefølge, det første med beregnet ankomst når ferga er underveis
 function NextCalls({ count, style }: { count: number; style?: React.CSSProperties }) {
-  const pos = useFerryPosition();
-  const now = useNow();
-  const nowMin = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
-  const humla = sesong(rutedata(), ymd(now)).humla;
-  const stops: StopId[] = kaier(rutedata(), ymd(now));
-  const status = pos ? ferryStatus(pos, stops, humla) : null;
-  const calls = upcomingCalls(pos, status?.target ?? null, count);
+  useNow(); // tegn på nytt hvert sekund
+  const f = useFergaNaa(true);
+  const nowMin = f.naa.min;
+  const calls = nesteAnlop(f, count);
 
   return (
     <Card style={{ padding: '14px 12px 8px', ...style }}>
@@ -63,21 +60,21 @@ function NextCalls({ count, style }: { count: number; style?: React.CSSPropertie
       <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
         {calls.map((c, i) => {
           const first = i === 0;
-          const late = c.eta != null ? Math.round(c.eta - c.arr) : null;
-          const mins = Math.round((c.eta ?? c.arr) - nowMin);
-          const time = c.dep - c.arr >= 2 ? `${hhmm(c.arr)}–${hhmm(c.dep)}` : hhmm(c.arr);
+          const late = c.beregnet != null ? Math.round(c.beregnet - c.ankomst) : null;
+          const mins = Math.round((c.beregnet ?? c.ankomst) - nowMin);
+          const time = c.avgang - c.ankomst >= 2 ? `${hhmm(c.ankomst)}–${hhmm(c.avgang)}` : hhmm(c.ankomst);
           return (
-            <div key={`${c.stop}${c.arr}`} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: first ? '11px 10px' : '8px 10px', marginBottom: 2, borderRadius: 12, background: first ? 'color-mix(in srgb, var(--accentOnDeep) 15%, transparent)' : 'transparent', opacity: c.optional ? 0.75 : 1 }}>
+            <div key={`${c.kai}${c.ankomst}`} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: first ? '11px 10px' : '8px 10px', marginBottom: 2, borderRadius: 12, background: first ? 'color-mix(in srgb, var(--accentOnDeep) 15%, transparent)' : 'transparent', opacity: c.bestilling ? 0.75 : 1 }}>
               <span style={{ width: 10, height: 10, borderRadius: 10, flexShrink: 0, background: first ? 'var(--accentOnDeep)' : 'transparent', border: `2px solid ${first ? 'var(--accentOnDeep)' : 'var(--onDeepDim)'}` }} />
               <span style={{ fontFamily: font, fontWeight: 700, fontSize: first ? 21 : 17, color: 'var(--onDeep)', flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                {stopsMap[c.stop]}
-                {c.optional && <span style={{ fontWeight: 600, fontSize: 12, color: 'color-mix(in srgb, var(--bad) 45%, white)' }}> · ved bestilling</span>}
+                {stopsMap[c.kai]}
+                {c.bestilling && <span style={{ fontWeight: 600, fontSize: 12, color: 'color-mix(in srgb, var(--bad) 45%, white)' }}> · ved bestilling</span>}
               </span>
               <span style={{ textAlign: 'right', flexShrink: 0 }}>
                 <span style={{ display: 'block', fontFamily: font, fontWeight: 700, fontSize: first ? 21 : 17, color: 'var(--onDeep)', fontVariantNumeric: 'tabular-nums' }}>{time}</span>
                 {first && (
                   <span style={{ display: 'block', fontFamily: font, fontWeight: 700, fontSize: 12, color: late != null && late > 2 ? 'color-mix(in srgb, var(--warn) 55%, white)' : 'var(--accentOnDeep)' }}>
-                    {c.eta != null ? `ca. ${hhmm(c.eta)}${late != null && late > 2 ? ` · ${late} min etter` : ''}` : mins > 0 ? `om ${fmtCountdown(mins)}` : 'nå'}
+                    {c.beregnet != null ? `ca. ${hhmm(c.beregnet)}${late != null && late > 2 ? ` · ${late} min etter` : ''}` : mins > 0 ? `om ${fmtCountdown(mins)}` : 'nå'}
                   </span>
                 )}
               </span>

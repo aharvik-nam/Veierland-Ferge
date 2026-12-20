@@ -2,12 +2,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Label, NumTime } from '../components/Atoms';
 import { Icon, weatherProps } from '../components/Icons';
 import { MapSvg, TimeCells, VesselToggle, useVessels, vesselsInView } from '../components/MapView';
-import { useFerryPosition, ferryStatus, ageLabel } from '../components/FerryLive';
+import { kartTider, status } from '../ferga';
+import { useFergaNaa } from '../ferga/kilde';
+import { alderTekst, statusTekst, tidsfeltTekst } from '../components/fergaTekst';
 import { getOsloDate, ymd } from '../ferryData';
-import { kaier, sesong } from '../ruter';
+import { kaier } from '../ruter';
 import { rutedata } from '../ruter/kilde';
-import { useLiveTrack } from '../liveDelay';
-import { mapTimes } from '../mapTimes';
 import { usePunctuality, overallPunctuality } from '../punctuality';
 import { yrSymbolToCode, compass, osloHm, type Alert, type HourWeather } from './conditions';
 import type { StopId } from '../types';
@@ -68,18 +68,16 @@ export function dateLine(d: Date): string {
 
 // showTimes=false: uten feltene «Gikk fra / Ankommer» (tidene står likevel ved kaiene i kartet), så kartet får mer plass
 export function MapCard({ vesselsKey, vesselsDefault = false, showTimes = true, follow = false, style }: { vesselsKey: string; vesselsDefault?: boolean; showTimes?: boolean; follow?: boolean; style?: React.CSSProperties }) {
-  const pos = useFerryPosition();
-  const now = getOsloDate();
-  const humla = sesong(rutedata(), ymd(now)).humla;
-  const stops: StopId[] = kaier(rutedata(), ymd(now));
-  const status = pos ? ferryStatus(pos, stops, humla) : null;
-  const track = useLiveTrack(true);
-  const times = pos ? mapTimes(track, pos, status?.target ?? null) : [];
+  const f = useFergaNaa(true);
+  const pos = f.posisjon;
+  const stops: StopId[] = kaier(rutedata(), f.naa.dato);
+  const st = status(f);
+  const times = kartTider(f).map(tidsfeltTekst);
   const [showOthers, setShowOthers] = useState(() => { try { const v = localStorage.getItem(vesselsKey); return v == null ? vesselsDefault : v === '1'; } catch { return vesselsDefault; } });
   useEffect(() => { try { localStorage.setItem(vesselsKey, showOthers ? '1' : '0'); } catch { /* privat modus */ } }, [vesselsKey, showOthers]);
   const others = useVessels(showOthers);
-  const age = pos ? ageLabel(pos.time) : null;
-  const moving = pos?.sog != null && pos.sog >= 1.5;
+  const age = st ? alderTekst(st.alder) : null;
+  const moving = st?.tilstand === 'underveis';
   const [zoom, setZoom] = useState(1.0);
   const zoomIn = () => setZoom(z => Math.max(0.5, +(z - 0.15).toFixed(2)));
   const zoomOut = () => setZoom(z => Math.min(1.4, +(z + 0.15).toFixed(2)));
@@ -102,7 +100,7 @@ export function MapCard({ vesselsKey, vesselsDefault = false, showTimes = true, 
         <div style={{ minWidth: 0, display: 'flex', alignItems: 'baseline', gap: 10, whiteSpace: 'nowrap', overflow: 'hidden' }}>
           <Label style={{ fontSize: 9.5, flexShrink: 0 }}>Ferga nå</Label>
           <span style={{ fontFamily: font, fontWeight: 700, fontSize: 16, color: 'var(--onDeep)', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-            {status?.text ?? 'Henter posisjon …'}{moving && <span style={{ fontWeight: 600, fontSize: 13, color: 'var(--onDeepDim)' }}> · {pos!.sog!.toFixed(0)} knop</span>}
+            {st ? statusTekst(st) : 'Henter posisjon …'}{moving && <span style={{ fontWeight: 600, fontSize: 13, color: 'var(--onDeepDim)' }}> · {pos!.fart!.toFixed(0)} knop</span>}
           </span>
         </div>
         {age && <span style={{ display: 'flex', alignItems: 'center', gap: 5, flexShrink: 0, fontFamily: font, fontSize: 11.5, color: age.stale ? 'color-mix(in srgb, var(--warn) 55%, white)' : 'var(--onDeepDim)' }}><Icon name="clock" size={12} color="currentColor" stroke={2} />{age.short}</span>}
@@ -110,7 +108,7 @@ export function MapCard({ vesselsKey, vesselsDefault = false, showTimes = true, 
       {showTimes && <TimeCells times={times} style={{ marginBottom: 10 }} />}
       <div style={{ position: 'relative', flex: 1, minHeight: 160, borderRadius: 'var(--radSm)', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)' }}>
         <div ref={box} style={{ position: 'absolute', inset: 0 }}>
-          <MapSvg fill aspect={aspect} pos={pos} trail={track?.trail} tags={new Map(times.map(c => [c.stop, c.tag]))} kaier={stops} vessels={visible} zoom={zoom} follow={follow} />
+          <MapSvg fill aspect={aspect} pos={pos} trail={f.spor?.linje} tags={new Map(times.map(c => [c.kai, c.tag]))} kaier={stops} vessels={visible} zoom={zoom} follow={follow} />
         </div>
         <VesselToggle on={showOthers} count={visible.length} error={others.error} onToggle={() => setShowOthers(v => !v)} />
         {/* Zoom-knapper nede til høyre */}

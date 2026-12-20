@@ -6,7 +6,9 @@ import { CalendarSheet } from '../screens/ResultsScreen';
 import { stopsMap, ymd, getOsloDate, minsUntil, fmtCountdown } from '../ferryData';
 import { dagEtikett, fristStatus, kaier, reiser, sesong, type Reise } from '../ruter';
 import { rutedata, naa } from '../ruter/kilde';
-import { useLiveTrack, liveDelay } from '../liveDelay';
+import { forsinkelse } from '../ferga';
+import { useFergaNaa } from '../ferga/kilde';
+import { forsinkelseTekst } from '../components/fergaTekst';
 import { Card, MapCard, WeatherHours, PunctualityLine, AlertPill, Notice, activeAlerts, useAdminNotices, useNow, useWindowSize, dateLine, font } from './parts';
 import type { Conditions } from './conditions';
 import type { StopId, Weather } from '../types';
@@ -57,8 +59,7 @@ function SearchCard({ from, to, onChooseStop, onSwap, onOpenTrip, style }: {
   const [calOpen, setCalOpen] = useState(false);
   const day = date < todayStr ? todayStr : date; // etter midnatt hopper søket til den nye dagen
   const aktive = kaier(rutedata(), ymd(now));
-  const track = useLiveTrack(day === todayStr);
-  const nowMin = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+  const f = useFergaNaa(day === todayStr);
 
   const trips = reiser(rutedata(), day, from, to);
   const isToday = day === todayStr;
@@ -110,7 +111,7 @@ function SearchCard({ from, to, onChooseStop, onSwap, onOpenTrip, style }: {
           const isNext = next === t;
           const bs = fristStatus(t, naa());
           const engo = t.varsler.some(w => w.type === 'engo');
-          const delay = isToday && (isNext || (past && mins >= -15)) ? liveDelay(track, t, nowMin) : null;
+          const delay = isToday && (isNext || (past && mins >= -15)) ? forsinkelse(f, t) : null;
           return (
             <button key={t.rundturId} ref={isNext ? nextRow : undefined} onClick={() => onOpenTrip(t)} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 14, padding: isNext ? '14px 12px' : '10px 12px', marginBottom: 2, borderRadius: 14, border: 'none', cursor: 'pointer', textAlign: 'left', background: isNext ? 'color-mix(in srgb, var(--accentOnDeep) 15%, transparent)' : 'transparent', opacity: past && !delay ? 0.4 : 1 }}>
               <NumTime size={isNext ? 40 : 30} color="var(--onDeep)" style={{ width: isNext ? 98 : 74, flexShrink: 0 }}>{t.avgang}</NumTime>
@@ -119,7 +120,7 @@ function SearchCard({ from, to, onChooseStop, onSwap, onOpenTrip, style }: {
                 <span style={{ display: 'block', fontFamily: font, fontSize: 12, color: 'var(--onDeepDim)', marginTop: 2, whiteSpace: 'nowrap' }}>{viaLabel(t)} · {t.minutter} min</span>
               </span>
               <span style={{ flex: 1 }} />
-              {delay ? <Badge tone="warn">{delay.short}</Badge> : isNext ? <Badge tone="accent">om {fmtCountdown(mins)}</Badge> : null}
+              {delay ? <Badge tone="warn">{forsinkelseTekst(delay).short}</Badge> : isNext ? <Badge tone="accent">om {fmtCountdown(mins)}</Badge> : null}
               {bs.pakrevd && <Badge tone={bs.passert ? 'dim' : 'bad'}>{bs.passert ? 'Frist passert' : 'Må bestilles'}</Badge>}
               {!bs.pakrevd && engo && <Badge tone="bad">Engø: bestill</Badge>}
               <Icon name="chevronRight" size={16} color="var(--onDeepDim)" />

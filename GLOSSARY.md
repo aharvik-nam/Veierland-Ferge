@@ -61,8 +61,14 @@ Dagens **Posisjoner** og **Faktiske anløp** for ferga.
 Når ferga faktisk kom til og gikk fra en kai, målt med AIS. Et **Anløp** alene er alltid rutetid.
 _Avoid_: call, stopp
 
+**Fersk posisjon**:
+En **Posisjon** som er høyst 5 minutter gammel. Bare den brukes til **Beregnet ankomst**, **Forsinkelse**, tider i kartet og neste anløp. Merket «gammel» i appen (etter 15 min) er bare visning.
+
+**Status**:
+Hva ferga gjør ut fra **Posisjonen**: ligger ved en kai, har pause (ved en kai som ikke anløpes nå), ligger stille, er underveis (eventuelt mot kaia foran baugen, innenfor ±60° av kursen), eller er utenfor ruteområdet.
+
 **Beregnet ankomst**:
-Når ferga er ved kaia den er på vei mot, regnet ut fra **Posisjonen**.
+Når ferga er ved kaia den er på vei mot, regnet ut fra **Posisjonen**: luftlinja × 1,15 med farten fra AIS, minst 5 knop.
 _Avoid_: ETA
 
 **Forsinkelse**:

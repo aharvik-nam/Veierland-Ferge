@@ -6,7 +6,9 @@ import { minsUntil, fmtCountdown, ymd, getOsloDate, parseYmd, stopsMap, stopShor
 import { dagEtikett, forrigeAvgang, fristTekst, fristStatus, nesteAvganger, sesong, type Reise } from '../ruter';
 import { rutedata, naa } from '../ruter/kilde';
 import { usePunctuality, tripPunctuality, delayText } from '../punctuality';
-import { useLiveTrack, liveDelay } from '../liveDelay';
+import { forsinkelse } from '../ferga';
+import { useFergaNaa } from '../ferga/kilde';
+import { forsinkelseTekst } from '../components/fergaTekst';
 import { FerryLive } from '../components/FerryLive';
 import { HumlaNotice } from '../components/HumlaNotice';
 import type { StopId, Weather, } from '../types';
@@ -107,15 +109,15 @@ export function HomeScreen({ from, to, weather, animate, texture, onEditFrom, on
   const ruter = rutedata(), nu = naa();
   const deps = nesteAvganger(ruter, nu, from, to, 4);
   const now = getOsloDate();
-  const nowMin = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
   // En avgang som skulle ha gått for under et kvarter siden, men ikke har gått ennå, vises fortsatt øverst
   const prev = forrigeAvgang(ruter, nu, from, to);
   const prevRecent = prev && stopKind[prev.fra] !== 'buss' && minsUntil(prev.dato, prev.avgang) >= -15 ? prev : null;
   const nextSoon = deps[0] && deps[0].dato === ymd(now) && minsUntil(deps[0].dato, deps[0].avgang) <= 20;
-  const track = useLiveTrack(!!(prevRecent || nextSoon));
-  const prevDelay = liveDelay(track, prevRecent, nowMin);
+  const f = useFergaNaa(!!(prevRecent || nextSoon));
+  const prevDelay = forsinkelse(f, prevRecent);
   const dep = prevDelay ? prevRecent : deps[0] ?? null;
-  const delay = prevDelay ?? liveDelay(track, dep, nowMin);
+  const delayRaw = prevDelay ?? forsinkelse(f, dep);
+  const delay = delayRaw ? forsinkelseTekst(delayRaw) : null;
   const later = prevDelay ? deps.slice(0, 3) : deps.slice(1);
   const countdown = dep && dep.dato === ymd(now) ? minsUntil(dep.dato, dep.avgang) : null;
   const punctData = usePunctuality();
