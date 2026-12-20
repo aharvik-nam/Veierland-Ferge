@@ -37,3 +37,22 @@ Seneste tidspunkt for å bestille en **Bestillingsavgang**, enten samme dag elle
 
 **Engø-sesong**:
 1. april–28. september, da Engø anløpes fast. Utenfor Engø-sesongen må **Anløp** på Engø bestilles.
+
+## Ferga nå
+
+**Posisjon**:
+Fergas siste AIS-melding: hvor den er, fart og kurs, og når meldingen ble sendt.
+
+**Spor**:
+Dagens **Posisjoner** og **Faktiske anløp** for ferga.
+
+**Faktisk anløp**:
+Når ferga faktisk kom til og gikk fra en kai, målt med AIS. Et **Anløp** alene er alltid rutetid.
+_Avoid_: call, stopp
+
+**Beregnet ankomst**:
+Når ferga er ved kaia den er på vei mot, regnet ut fra **Posisjonen**.
+_Avoid_: ETA
+
+**Forsinkelse**:
+Minutter mellom rutetiden for en **Avgang** og når ferga faktisk går, eller tidligst kan gå.
