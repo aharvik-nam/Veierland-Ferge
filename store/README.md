@@ -3,7 +3,9 @@
 Alt du trenger for å publisere appen: butikktekster, bilder og en steg-for-steg-oppskrift.
 Appen bygges i skyen med GitHub Actions, så du trenger ingen Mac.
 
-- Bilder til App Store: `store/app-store/` (iPhone 6,9", 1320 × 2868) og `store/app-store-ipad/` (iPad 13", 2752 × 2064, liggende)
+- Bilder til App Store: `store/app-store/` (iPhone 6,9", 1320 × 2868), `store/app-store-6.3/` (iPhone 6,3", 1206 × 2622) og `store/app-store-ipad/` (iPad 13", 2752 × 2064, liggende)
+- Forhåndsvideo til App Store: `store/app-preview/app-preview-iphone.mp4` (886 × 1920, ca. 28 s)
+- Header og søkeresultat-bilde til App Store: `store/app-store-banner/`
 - Bilder til Google Play: `store/google-play/` (telefon 1080 × 1920, ikon 512 × 512, banner 1024 × 500)
 
 ---
@@ -83,7 +85,7 @@ Når den er ferdig (ca. 5 min): åpne kjøringen og last ned **android-aab-…**
    Naboer på Veierland er perfekte testere.
 
 ### 6. Fyll ut butikksiden og appinnhold (mens testen pågår)
-- **Hovedoppføring i butikken**: tekstene lenger ned, ikon `play-icon-512.png`, banner `play-feature-graphic.png` og telefonbildene `play-1…5`.
+- **Hovedoppføring i butikken**: tekstene lenger ned, ikon `play-icon-512.png`, banner `play-feature-graphic.png` og telefonbildene `play-1…6`.
 - **Appinnhold**:
   - Personvernregler: `https://harvik.no/ferry/personvern.html`
   - Annonser: Nei · Apptilgang: alt er tilgjengelig uten innlogging

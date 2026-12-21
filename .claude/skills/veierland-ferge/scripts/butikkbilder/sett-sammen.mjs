@@ -10,7 +10,8 @@ async function loadPlaywright() {
 const { chromium } = await loadPlaywright();
 import { writeFileSync, mkdirSync, existsSync } from 'fs';
 import path from 'path';
-// Legger overskrift og bakgrunn rundt bildene fra ta-bilder.mjs. Kjør fra repoet.
+// Legger overskrift og bakgrunn rundt bildene fra ta-bilder.mjs. Kjør fra repoet: node sett-sammen.mjs <mappe>
+// Gir out/ios-* (6,9"), out/ios63-* (6,3"), out/ipad-* og out/play-* (Google Play-telefon).
 const dir = path.resolve(process.argv[2]);
 mkdirSync(`${dir}/out`, { recursive: true });
 const fonts = path.resolve('node_modules/@fontsource');
@@ -31,6 +32,9 @@ const ipad = [
 const sizes = {
   ios:  { W: 1320, H: 2868, cap: { top: 170, pad: 90, h: 128, p: 50, gap: 26 }, shotW: 1060, top: 560, rad: 0.085, list: ios },
   ipad: { W: 2752, H: 2064, cap: { top: 84, pad: 120, h: 112, p: 46, gap: 18 }, shotW: 2240, top: 330, rad: 0.022, list: ipad },
+  // Samme iPhone-bilder i 6,3" (out/ios63-*) og til Google Play-telefon (out/play-*)
+  ios63: { src: 'ios', W: 1206, H: 2622, cap: { top: 155, pad: 82, h: 117, p: 46, gap: 24 }, shotW: 968, top: 512, rad: 0.085, list: ios },
+  play: { src: 'ios', W: 1080, H: 1920, cap: { top: 110, pad: 70, h: 84, p: 34, gap: 16 }, shotW: 700, top: 370, rad: 0.085, list: ios },
 };
 const css = (s) => `
   @font-face { font-family: SG; src: url(file://${fonts}/space-grotesk/files/space-grotesk-latin-500-normal.woff2); font-weight: 500; }
@@ -47,9 +51,10 @@ const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })
 for (const [tag, s] of Object.entries(sizes)) {
   const p = await b.newPage({ viewport: { width: s.W, height: s.H }, deviceScaleFactor: 1 });
   for (const [name, h, sub] of s.list) {
-    if (!existsSync(`${dir}/raw/${tag}-${name}.png`)) continue;
+    const raw = `${dir}/raw/${s.src || tag}-${name}.png`;
+    if (!existsSync(raw)) continue;
     const f = `${dir}/tmp-${tag}-${name}.html`;
-    writeFileSync(f, `<html><head><meta charset="utf-8"><style>${css(s)}</style></head><body><div class="cap"><h1>${h}</h1><p>${sub}</p></div><div class="shot"><img src="file://${dir}/raw/${tag}-${name}.png"></div></body></html>`);
+    writeFileSync(f, `<html><head><meta charset="utf-8"><style>${css(s)}</style></head><body><div class="cap"><h1>${h}</h1><p>${sub}</p></div><div class="shot"><img src="file://${raw}"></div></body></html>`);
     await p.goto('file://' + f); await p.waitForTimeout(400);
     await p.screenshot({ path: `${dir}/out/${tag}-${name}.png` });
   }
