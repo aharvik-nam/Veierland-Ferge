@@ -193,17 +193,19 @@ export function CrewDashboard({ conditions, active, palett, mode, onMode }: {
   const nowMs = Date.now();
   const sunNext = sun.rise && sun.rise.getTime() > nowMs ? { label: 'Soloppgang', t: sun.rise } : sun.set && sun.set.getTime() > nowMs ? { label: 'Solnedgang', t: sun.set } : { label: 'Soloppgang', t: sunTimes(new Date(now.getTime() + 86400000)).rise };
   const hours = (wx?.hours ?? []).slice(0, 8);
-  const maxWind = Math.max(VIND_HOY + 2, ...hours.map(x => x.gust ?? x.wind ?? 0));
+  // Skalaen følger vinden: med kast fra 10 m/s vises grensene 15 og 20; ellers skjules de så søylene synes
+  const maksKast = Math.max(0, ...hours.map(x => x.gust ?? x.wind ?? 0));
+  const visGrenser = maksKast >= 10;
+  const maxWind = visGrenser ? Math.max(VIND_HOY + 2, maksKast * 1.1) : Math.max(10, maksKast * 1.4);
   const wp = weatherProps(yrSymbolToCode(wx?.now.symbol));
   const fog = wx?.now.fog;
   const windAlert = alertLevel(alerts, 'wind');
   const max = (a: Level | null, b: Level): Level | null => a == null ? null : Math.max(a, b) as Level;
   const seaNormal = Math.round(seaTempNormal(now));
   const maksTime = hours.reduce<typeof hours[number] | null>((m, x) => (x.gust ?? x.wind ?? 0) > (m?.gust ?? m?.wind ?? -1) ? x : m, null);
-  const GRAF = portrait ? 130 : 240;
 
   const wind = (
-    <Card style={{ minHeight: 0 }}>
+    <Card style={{ minHeight: 0, overflow: 'hidden' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
         <Label style={{ fontSize: 13 }}>Vind og vær</Label>
         {wx && <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontFamily: font, fontWeight: 600, fontSize: 13, color: 'var(--onDeep)' }}><Icon name={wp.name} size={16} color="var(--onDeep)" stroke={1.9} />{wx.now.temp != null ? `${Math.round(wx.now.temp)} °C` : ''} · {wp.text}</span>}
@@ -226,26 +228,33 @@ export function CrewDashboard({ conditions, active, palett, mode, onMode }: {
               </div>
             </div>
           </div>
-          <div style={{ position: 'relative', display: 'flex', alignItems: 'flex-end', gap: 6, height: GRAF + 36, marginTop: 10, paddingBottom: 18 }}>
-            {[[VIND_UTFORDRENDE, 'var(--warnOnDeep)', `${VIND_UTFORDRENDE}`], [VIND_HOY, 'var(--badOnDeep)', `${VIND_HOY} m/s`]].map(([v, c, t]) => (
-              <div key={String(v)} style={{ position: 'absolute', left: 0, right: 0, bottom: 18 + 16 + (Number(v) / maxWind) * GRAF, borderTop: `2px dashed ${c}`, pointerEvents: 'none' }}>
-                <span style={{ position: 'absolute', right: 0, top: -17, fontFamily: font, fontWeight: 700, fontSize: 11.5, color: String(c), background: 'var(--deep)', padding: '0 4px' }}>{t}</span>
-              </div>
-            ))}
-            {hours.map(x => {
-              const windH = ((x.wind ?? 0) / maxWind) * GRAF, gustH = (Math.max(0, (x.gust ?? 0) - (x.wind ?? 0)) / maxWind) * GRAF;
-              return (
-                <div key={x.time} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', fontFamily: font }}>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--onDeep)', marginBottom: 2 }}>{Math.round(x.wind ?? 0)}</span>
-                  <div style={{ width: '100%', height: gustH, background: 'color-mix(in srgb, var(--onDeepDim) 45%, transparent)', borderRadius: '4px 4px 0 0' }} />
-                  <div style={{ width: '100%', height: windH, background: levelColor(windLevel(x.wind ?? 0)), borderRadius: gustH ? 0 : '4px 4px 0 0' }} />
-                  <span style={{ position: 'absolute', bottom: 0, fontSize: 12, color: 'var(--onDeepDim)' }}>{osloHm(x.time).slice(0, 2)}</span>
+          {/* Grafen fyller resten av kortet; søyler og grenselinjer er i prosent av høyden, så ingenting havner utenfor */}
+          <div style={{ position: 'relative', flex: 1, minHeight: portrait ? 150 : 90, marginTop: 10 }}>
+            <div style={{ position: 'absolute', left: 0, right: visGrenser ? 46 : 0, top: 16, bottom: 20 }}>
+              {visGrenser && [[VIND_UTFORDRENDE, 'var(--warnOnDeep)', `${VIND_UTFORDRENDE} m/s`], [VIND_HOY, 'var(--badOnDeep)', `${VIND_HOY} m/s`]].map(([v, c, t]) => (
+                <div key={String(v)} style={{ position: 'absolute', left: 0, right: 0, bottom: `${(Number(v) / maxWind) * 100}%`, borderTop: `2px dashed ${c}`, pointerEvents: 'none', zIndex: 1 }}>
+                  <span style={{ position: 'absolute', left: 'calc(100% + 6px)', top: -9, fontFamily: font, fontWeight: 700, fontSize: 12.5, lineHeight: '16px', color: String(c), whiteSpace: 'nowrap' }}>{t}</span>
                 </div>
-              );
-            })}
+              ))}
+              <div style={{ display: 'flex', gap: 6, height: '100%', alignItems: 'flex-end' }}>
+                {hours.map(x => {
+                  const vind = x.wind ?? 0, kast = Math.max(0, (x.gust ?? 0) - vind);
+                  return (
+                    <div key={x.time} style={{ flex: 1, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'center', fontFamily: font, position: 'relative' }}>
+                      <span style={{ position: 'absolute', bottom: `calc(${((vind + kast) / maxWind) * 100}% + 2px)`, fontSize: 12, fontWeight: 700, color: 'var(--onDeep)' }}>{Math.round(vind)}</span>
+                      <div style={{ width: '100%', height: `${(kast / maxWind) * 100}%`, background: 'color-mix(in srgb, var(--onDeepDim) 45%, transparent)', borderRadius: '4px 4px 0 0' }} />
+                      <div style={{ width: '100%', height: `${(vind / maxWind) * 100}%`, minHeight: 2, background: levelColor(windLevel(vind)), borderRadius: kast ? 0 : '4px 4px 0 0' }} />
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            <div style={{ position: 'absolute', left: 0, right: visGrenser ? 46 : 0, bottom: 0, height: 18, display: 'flex', gap: 6 }}>
+              {hours.map(x => <span key={x.time} style={{ flex: 1, textAlign: 'center', fontFamily: font, fontSize: 12, color: 'var(--onDeepDim)' }}>{osloHm(x.time).slice(0, 2)}</span>)}
+            </div>
           </div>
           <div style={{ fontFamily: font, fontSize: 12.5, color: 'var(--onDeepDim)', marginTop: 4 }}>
-            Søyle: vind · lys topp: kast · stiplet: {VIND_UTFORDRENDE}–{VIND_HOY} m/s er utfordrende, kapteinen avgjør
+            Søyle: vind · lys topp: kast · {visGrenser ? `stiplet: ${VIND_UTFORDRENDE}–${VIND_HOY} m/s er utfordrende, kapteinen avgjør` : `godt under ${VIND_UTFORDRENDE} m/s de neste 8 timene`}
           </div>
         </>
       ) : <div style={{ marginTop: 12, fontFamily: font, color: 'var(--onDeepDim)' }}>Henter vær …</div>}
