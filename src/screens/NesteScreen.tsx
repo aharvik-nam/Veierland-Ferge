@@ -3,6 +3,7 @@ import { CompassMark, Icon } from '../components/Icons';
 import { WeatherChip, NumTime, viaLabel } from '../components/Atoms';
 import { CalendarSheet } from '../components/Kalender';
 import { FergaLinje } from '../components/FergaLinje';
+import { Hilsen } from '../components/Hilsen';
 import { HumlaNotice } from '../components/HumlaNotice';
 import { minsUntil, fmtCountdown, ymd, parseYmd, stopsMap, stopShort, stopKind } from '../ferryData';
 import { dagEtikett, forrigeAvgang, fristStatus, fristTekst, kaier, nesteAvganger, reiser, sesong, tidTilMin, type Reise } from '../ruter';
@@ -204,6 +205,7 @@ export function NesteScreen({ from, to, weather, dato, onDato, onRetning, onEdit
             </div>
           );
         })}
+        <Hilsen style={{ marginTop: 10 }} />
         <HumlaNotice date={parseYmd(dato)} variant="deep" style={{ marginTop: 10 }} />
 
         {stengt ? (

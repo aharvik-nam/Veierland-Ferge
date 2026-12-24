@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { CompassMark, Icon } from '../components/Icons';
 import { NumTime, WeatherChip, Label, viaLabel } from '../components/Atoms';
 import { HumlaNotice } from '../components/HumlaNotice';
+import { Hilsen } from '../components/Hilsen';
 import { CalendarSheet } from '../components/Kalender';
 import { stopsMap, ymd, getOsloDate, minsUntil, fmtCountdown } from '../ferryData';
 import { dagEtikett, fristStatus, kaier, reiser, sesong, type Reise } from '../ruter';
@@ -151,6 +152,7 @@ export function PassengerDashboard({ from, to, weather, conditions, onChooseStop
       <Label style={{ fontSize: 13 }}>Verdt å vite</Label>
       {alerts.map(a => <React.Fragment key={a.title}><AlertPill a={a} /></React.Fragment>)}
       {notices.map(n => <React.Fragment key={n.id}><Notice text={n.text} tone={n.type === 'warning' ? 'warning' : 'info'} /></React.Fragment>)}
+      <Hilsen />
       <HumlaNotice date={now} variant="deep" />
       <PunctualityLine />
     </Card>
