@@ -80,7 +80,7 @@ jobs:
 
   ios:
     if: inputs.platform != 'android'
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 45
     env:
       BUNDLE_ID: no.veierland.ferge
