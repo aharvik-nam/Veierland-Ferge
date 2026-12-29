@@ -230,16 +230,16 @@ export const forsteJuledagLoops: FerryLoop[] = [
 ];
 
 export const nyttarsaftenLoops: FerryLoop[] = [
-  { id: "nyt31-2", bussTbg: "07:10", tenvikUt: "07:45", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "07:55", albykilenInn: "07:55", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "08:05", bussTenvik: "08:13" },
-  { id: "nyt31-3", bussTbg: "07:45", tenvikUt: "08:15", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "08:25", albykilenInn: "08:25", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "08:35", bussTenvik: "09:13" },
-  { id: "nyt31-4", bussTbg: "08:45", tenvikUt: "09:15", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "09:25", albykilenInn: "09:25", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "09:35", bussTenvik: "10:13" },
-  { id: "nyt31-5", bussTbg: "09:45", tenvikUt: "10:15", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "10:25", albykilenInn: "10:25", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "10:35", bussTenvik: "11:13" },
-  { id: "nyt31-6", bussTbg: "10:45", tenvikUt: "11:15", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "11:25", albykilenInn: "11:25", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "11:35", bussTenvik: "12:13" },
-  { id: "nyt31-7", bussTbg: "13:15", tenvikUt: "13:45", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "13:55", albykilenInn: "13:55", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "14:05", bussTenvik: "14:43" },
-  { id: "nyt31-8", bussTbg: "14:15", tenvikUt: "14:45", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "14:55", albykilenInn: "14:55", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "15:05", bussTenvik: "15:43" },
-  { id: "nyt31-9", bussTbg: "15:15", tenvikUt: "15:45", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "15:55", albykilenInn: "15:55", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "16:05", bussTenvik: "16:13" },
-  { id: "nyt31-10", bussTbg: "15:45", tenvikUt: "16:15", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "16:25", albykilenInn: "16:25", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "16:35", bussTenvik: "17:13" },
-  { id: "nyt31-11", bussTbg: "16:45", tenvikUt: "17:10", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "17:20", albykilenInn: "17:20", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "17:30", bussTenvik: "17:58" }
+  { id: "nyt31-2", bussTbg: null, tenvikUt: "07:45", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "07:55", albykilenInn: "07:55", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "08:05", bussTenvik: "08:58" },
+  { id: "nyt31-3", bussTbg: null, tenvikUt: "08:15", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "08:25", albykilenInn: "08:25", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "08:35", bussTenvik: "08:58" },
+  { id: "nyt31-4", bussTbg: "08:30", tenvikUt: "09:15", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "09:25", albykilenInn: "09:25", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "09:35", bussTenvik: "09:58" },
+  { id: "nyt31-5", bussTbg: "09:30", tenvikUt: "10:15", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "10:25", albykilenInn: "10:25", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "10:35", bussTenvik: "10:58" },
+  { id: "nyt31-6", bussTbg: "10:30", tenvikUt: "11:15", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "11:25", albykilenInn: "11:25", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "11:35", bussTenvik: "11:58" },
+  { id: "nyt31-7", bussTbg: "12:30", tenvikUt: "13:45", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "13:55", albykilenInn: "13:55", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "14:05", bussTenvik: "14:58" },
+  { id: "nyt31-8", bussTbg: "13:30", tenvikUt: "14:45", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "14:55", albykilenInn: "14:55", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "15:05", bussTenvik: "15:58" },
+  { id: "nyt31-9", bussTbg: "14:30", tenvikUt: "15:45", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "15:55", albykilenInn: "15:55", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "16:05", bussTenvik: "16:58" },
+  { id: "nyt31-10", bussTbg: "15:30", tenvikUt: "16:15", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "16:25", albykilenInn: "16:25", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "16:35", bussTenvik: "16:58" },
+  { id: "nyt31-11", bussTbg: "16:30", tenvikUt: "17:10", vestgardenUt: null, engoUt: null, tangenUt: null, albykilenUt: "17:20", albykilenInn: "17:20", tangenInn: null, engoInn: null, vestgardenInn: null, tenvikInn: "17:30", bussTenvik: "17:58" }
 ];
 
 export const forsteNyttarsdagLoops: FerryLoop[] = [
